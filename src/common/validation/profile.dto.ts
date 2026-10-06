@@ -1,16 +1,14 @@
-import { Transform, Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsEmail,
-  IsInt,
   IsString,
-  Max,
   MaxLength,
-  Min,
   MinLength,
   ValidateBy,
   ValidateIf,
 } from 'class-validator';
+import { PaginationDto } from './pagination.dto';
 
 export const Trim = () =>
   Transform(({ value }: { value: unknown }) =>
@@ -64,7 +62,4 @@ export class UpdateProfileDto {
 export class AdminUpdateUserDto extends UpdateProfileDto {
   @Present() @IsBoolean() isActive?: boolean;
 }
-export class UserListQueryDto {
-  @Type(() => Number) @IsInt() @Min(1) @Max(100000) page = 1;
-  @Type(() => Number) @IsInt() @Min(1) @Max(100) limit = 20;
-}
+export class UserListQueryDto extends PaginationDto {}

@@ -38,6 +38,9 @@ export function databaseConflict(error: unknown): HttpException | undefined {
       'User:email': 'EMAIL_ALREADY_EXISTS',
       'Doctor:license_number': 'LICENSE_ALREADY_EXISTS',
       'Doctor:licenseNumber': 'LICENSE_ALREADY_EXISTS',
+      // A nested User.create({ doctor: { create: ... } }) reports the root model.
+      'User:license_number': 'LICENSE_ALREADY_EXISTS',
+      'User:licenseNumber': 'LICENSE_ALREADY_EXISTS',
       'Speciality:name': 'SPECIALITY_ALREADY_EXISTS',
       'Appointment:schedule_id': 'SLOT_UNAVAILABLE',
       'Appointment:scheduleId': 'SLOT_UNAVAILABLE',

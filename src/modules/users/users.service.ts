@@ -3,11 +3,10 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-  ServiceUnavailableException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { DatabaseService } from '../../infrastructure/database/database.service';
-import { databaseConflict } from '../../infrastructure/database/database-error';
+import { databaseOperation } from '../../infrastructure/database/database-operation';
 import type { AuthPrincipal } from '../../common/auth/access';
 import {
   AdminUpdateUserDto,
@@ -48,24 +47,7 @@ export class UsersService {
   constructor(private readonly database: DatabaseService) {}
   // Translate known persistence failures without exposing SQL or credentials.
   private async execute<T>(operation: () => Promise<T>): Promise<T> {
-    try {
-      return await operation();
-    } catch (error) {
-      const conflict = databaseConflict(error);
-      if (conflict) throw conflict;
-      if (
-        error instanceof Prisma.PrismaClientInitializationError ||
-        (error instanceof Prisma.PrismaClientKnownRequestError &&
-          ['P1001', 'P1002', 'P1008', 'P1017', 'P2024'].includes(error.code))
-      )
-        throw new ServiceUnavailableException();
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2025'
-      )
-        throw new NotFoundException();
-      throw error;
-    }
+    return databaseOperation(operation);
   }
   principal(id: string) {
     return this.execute(() =>

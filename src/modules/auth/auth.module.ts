@@ -6,9 +6,10 @@ import { UsersModule } from '../users/users.module';
 import { JwtAuthGuard, RolesGuard } from '../../common/auth/access.guards';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import { PasswordService } from './password.service';
+import { PasswordModule } from './password.module';
 @Module({
   imports: [
+    PasswordModule,
     UsersModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
@@ -25,7 +26,6 @@ import { PasswordService } from './password.service';
   controllers: [AuthController],
   providers: [
     AuthService,
-    PasswordService,
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],

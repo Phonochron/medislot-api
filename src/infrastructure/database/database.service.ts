@@ -21,6 +21,7 @@ export class DatabaseService implements OnModuleDestroy {
       const result = await this.client.$queryRaw<{ ready: boolean }[]>`
         SELECT
           to_regclass('public.appointments') IS NOT NULL
+          AND to_regprocedure('public.write_schedule(text,uuid,uuid,timestamptz,timestamptz,schedule_status)') IS NOT NULL
           AND to_regclass('public.appointment_audits') IS NOT NULL
           AND to_regclass('public.appointments_one_active_per_schedule') IS NOT NULL
           AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'appointments_patient_no_overlap'

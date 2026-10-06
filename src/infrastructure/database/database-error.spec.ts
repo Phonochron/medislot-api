@@ -30,4 +30,12 @@ describe('database error boundary', () => {
       databaseConflict({ constraint: 'appointments_snapshot_immutable' }),
     ).toBeUndefined();
   });
+  it('maps doctor license collisions from nested user creation using structured metadata', () => {
+    expect(
+      databaseConflict({
+        code: 'P2002',
+        meta: { modelName: 'User', target: ['license_number'] },
+      })?.getResponse(),
+    ).toMatchObject({ code: 'LICENSE_ALREADY_EXISTS' });
+  });
 });

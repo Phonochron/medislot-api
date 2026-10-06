@@ -10,7 +10,7 @@ import { BirthDate, EmailDto, Trim } from '../../common/validation/profile.dto';
 export class LoginDto extends EmailDto {
   @IsString() @MinLength(1) @MaxLength(1024) password!: string;
 }
-export class RegisterDto extends EmailDto {
+export class NewAccountDto extends EmailDto {
   @IsString()
   @MinLength(12)
   @ValidateBy({
@@ -22,6 +22,8 @@ export class RegisterDto extends EmailDto {
     },
   })
   password!: string;
+}
+export class RegisterDto extends NewAccountDto {
   @Trim() @IsString() @MinLength(1) @MaxLength(200) fullName!: string;
   @ValidateIf((_object, value: unknown) => value !== undefined)
   @BirthDate()

@@ -6,6 +6,10 @@ import { validateEnvironment } from './config/environment';
 import { HealthModule } from './infrastructure/health/health.module';
 import { LoggingModule } from './infrastructure/logging/logging.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { DoctorsModule } from './modules/doctors/doctors.module';
+import { PatientsModule } from './modules/patients/patients.module';
+import { SpecialitiesModule } from './modules/specialities/specialities.module';
+import { SchedulesModule } from './modules/schedules/schedules.module';
 
 @Module({
   imports: [
@@ -19,6 +23,10 @@ import { AuthModule } from './modules/auth/auth.module';
     HealthModule,
     LoggingModule,
     AuthModule,
+    DoctorsModule,
+    PatientsModule,
+    SpecialitiesModule,
+    SchedulesModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
