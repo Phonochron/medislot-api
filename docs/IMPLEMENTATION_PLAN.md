@@ -1,6 +1,6 @@
 # Tahapan Implementasi MediSlot
 
-Rencana ini merinci roadmap PRD versi 1.2 menjadi delapan tahap MVP dan satu tahap extension. Status terbaru: Foundation tahap 1 sudah diimplementasikan dan checks aplikasi lulus; Docker runtime serta koneksi dependency nyata belum terverifikasi. Lihat [laporan Foundation](testing/FOUNDATION_VERIFICATION.md). Tahap 2 sampai 9 belum dimulai. Nomor tahap di sini merupakan pembagian pekerjaan yang lebih kecil dari lima fase tingkat tinggi pada PRD, bukan perubahan scope.
+Rencana ini merinci roadmap PRD versi 1.2 menjadi delapan tahap MVP dan satu tahap extension. Status terbaru: tahap 1, 2, dan 3 diimplementasikan. Database constraints/concurrency/seeds serta Authentication HTTP diuji pada PostgreSQL terisolasi; Docker runtime masih belum terverifikasi. Lihat [laporan database](testing/DATABASE_VERIFICATION.md) dan [laporan Authentication](testing/AUTHENTICATION_VERIFICATION.md). Tahap 4 sampai 9 belum dimulai. Nomor tahap di sini merupakan pembagian pekerjaan yang lebih kecil dari lima fase tingkat tinggi pada PRD, bukan perubahan scope.
 
 Kerjakan berurutan berdasarkan dependency. Setiap tahap menyertakan tests untuk perubahan pada tahap tersebut; testing, security, Docker, dan dokumentasi tidak ditunda seluruhnya sampai akhir. Tahap berikutnya dimulai setelah kriteria selesai terverifikasi. Durasi mengikuti hasil pengerjaan, bukan jaminan selesai dalam 14 hari.
 

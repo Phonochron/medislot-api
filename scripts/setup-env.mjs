@@ -3,13 +3,15 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const secret = randomBytes(48).toString('hex');
 const password = randomBytes(24).toString('hex');
+const runtimePassword = randomBytes(24).toString('hex');
 const example = await readFile(
   new URL('../.env.example', import.meta.url),
   'utf8',
 );
 const content = example
   .replace('replace-with-a-random-secret-of-at-least-32-characters', secret)
-  .replaceAll('local-development-only', password);
+  .replaceAll('local-development-only', password)
+  .replaceAll('replace-with-a-random-runtime-password', runtimePassword);
 try {
   await writeFile(new URL('../.env', import.meta.url), content, {
     flag: 'wx',

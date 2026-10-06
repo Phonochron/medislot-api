@@ -18,8 +18,17 @@ export class DatabaseService implements OnModuleDestroy {
 
   async available(): Promise<boolean> {
     try {
-      await this.client.$queryRaw`SELECT 1`;
-      return true;
+      const result = await this.client.$queryRaw<{ ready: boolean }[]>`
+        SELECT
+          to_regclass('public.appointments') IS NOT NULL
+          AND to_regclass('public.appointment_audits') IS NOT NULL
+          AND to_regclass('public.appointments_one_active_per_schedule') IS NOT NULL
+          AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'appointments_patient_no_overlap'
+            AND conrelid = to_regclass('public.appointments'))
+          AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'schedules_doctor_no_overlap'
+            AND conrelid = to_regclass('public.schedules')) AS ready
+      `;
+      return result[0]?.ready === true;
     } catch {
       return false;
     }

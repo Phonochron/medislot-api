@@ -6,6 +6,7 @@ import { AppModule } from '../../src/app.module';
 import { configureApplication } from '../../src/config/configure-application';
 import { DatabaseService } from '../../src/infrastructure/database/database.service';
 import { RedisService } from '../../src/infrastructure/cache/redis.service';
+import { Public } from '../../src/common/auth/access';
 
 class ProbeDto {
   @IsEmail()
@@ -13,6 +14,7 @@ class ProbeDto {
 }
 
 @Controller('test-probe')
+@Public()
 class TestProbeController {
   @Get()
   get(): { ok: boolean } {

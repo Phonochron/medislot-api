@@ -7,4 +7,154 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Domain models, btree_gist, constraints and triggers are implemented in stage 2.
+enum Role {
+  PATIENT
+  DOCTOR
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum ScheduleStatus {
+  AVAILABLE
+  BOOKED
+  UNAVAILABLE
+
+  @@map("schedule_status")
+}
+
+enum AppointmentStatus {
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+
+  @@map("appointment_status")
+}
+
+enum AuditAction {
+  CREATED
+  CANCELLED
+  RESCHEDULED
+  COMPLETED
+  NO_SHOW
+
+  @@map("audit_action")
+}
+
+model User {
+  id           String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String             @unique(map: "users_email_key") @db.VarChar(254)
+  passwordHash String             @map("password_hash") @db.VarChar(255)
+  role         Role               @default(PATIENT)
+  isActive     Boolean            @default(true) @map("is_active")
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  doctor       Doctor?
+  patient      Patient?
+  audits       AppointmentAudit[]
+
+  @@map("users")
+}
+
+model Doctor {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String     @unique(map: "doctors_user_id_key") @map("user_id") @db.Uuid
+  fullName      String     @map("full_name") @db.VarChar(200)
+  specialityId  String     @map("speciality_id") @db.Uuid
+  licenseNumber String     @unique(map: "doctors_license_number_key") @map("license_number") @db.VarChar(100)
+  bio           String?
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user          User       @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  speciality    Speciality @relation(fields: [specialityId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  schedules     Schedule[]
+
+  @@index([specialityId], map: "doctors_speciality_idx")
+  @@map("doctors")
+}
+
+model Patient {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String        @unique(map: "patients_user_id_key") @map("user_id") @db.Uuid
+  fullName     String        @map("full_name") @db.VarChar(200)
+  birthDate    DateTime?     @map("birth_date") @db.Date
+  phoneNumber  String?       @map("phone_number") @db.VarChar(30)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  appointments Appointment[]
+
+  @@map("patients")
+}
+
+model Speciality {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String   @unique(map: "specialities_name_key") @db.VarChar(100)
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  doctors     Doctor[]
+
+  @@map("specialities")
+}
+
+model Schedule {
+  id           String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  doctorId     String             @map("doctor_id") @db.Uuid
+  startTime    DateTime           @map("start_time") @db.Timestamptz(3)
+  endTime      DateTime           @map("end_time") @db.Timestamptz(3)
+  status       ScheduleStatus     @default(AVAILABLE)
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  doctor       Doctor             @relation(fields: [doctorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  appointments Appointment[]
+  oldAudits    AppointmentAudit[] @relation("OldSchedule")
+  newAudits    AppointmentAudit[] @relation("NewSchedule")
+
+  @@index([doctorId, startTime], map: "schedules_doctor_start_idx")
+  @@map("schedules")
+}
+
+model Appointment {
+  id         String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  patientId  String             @map("patient_id") @db.Uuid
+  scheduleId String             @map("schedule_id") @db.Uuid
+  // Defaults make Prisma inserts optional; the database trigger always replaces them.
+  startTime  DateTime           @default(now()) @map("start_time") @db.Timestamptz(3)
+  endTime    DateTime           @default(now()) @map("end_time") @db.Timestamptz(3)
+  reason     String?            @db.VarChar(500)
+  status     AppointmentStatus  @default(CONFIRMED)
+  createdAt  DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  patient    Patient            @relation(fields: [patientId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  schedule   Schedule           @relation(fields: [scheduleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  audits     AppointmentAudit[]
+
+  @@index([patientId, createdAt], map: "appointments_patient_created_idx")
+  @@index([scheduleId], map: "appointments_schedule_idx")
+  @@index([status], map: "appointments_status_idx")
+  @@map("appointments")
+}
+
+model AppointmentAudit {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  appointmentId      String             @map("appointment_id") @db.Uuid
+  actorUserId        String             @map("actor_user_id") @db.Uuid
+  action             AuditAction
+  previousStatus     AppointmentStatus? @map("previous_status")
+  newStatus          AppointmentStatus  @map("new_status")
+  oldScheduleId      String?            @map("old_schedule_id") @db.Uuid
+  newScheduleId      String?            @map("new_schedule_id") @db.Uuid
+  cancellationReason String?            @map("cancellation_reason") @db.VarChar(500)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  appointment        Appointment        @relation(fields: [appointmentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actor              User               @relation(fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  oldSchedule        Schedule?          @relation("OldSchedule", fields: [oldScheduleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  newSchedule        Schedule?          @relation("NewSchedule", fields: [newScheduleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([appointmentId, createdAt], map: "audits_appointment_created_idx")
+  @@index([oldScheduleId], map: "audits_old_schedule_idx")
+  @@index([newScheduleId], map: "audits_new_schedule_idx")
+  @@map("appointment_audits")
+}

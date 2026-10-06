@@ -2,7 +2,7 @@
 
 Backend portfolio untuk doctor directory, schedule, appointment booking, cancellation, dan reschedule. Target stack: NestJS, TypeScript, Prisma, PostgreSQL, Redis, Jest, dan Docker.
 
-Status saat ini: Foundation NestJS tersedia, termasuk typed environment validation, global HTTP contract, health probes, Prisma/Redis providers, security middleware, automated tests, Docker configuration, dan baseline CI. Domain models, migrations, auth, serta appointment features belum diimplementasikan. Folder kosong untuk tahap berikutnya menggunakan `.gitkeep`.
+Status saat ini: Foundation, database, dan Authentication tersedia. Tahap 3 menambahkan register PATIENT, login JWT, pemeriksaan account aktif, RBAC, own profile, dan administrasi user/deactivation. Appointment business services belum diimplementasikan. Folder kosong untuk tahap berikutnya menggunakan `.gitkeep`.
 
 ## Menjalankan Foundation
 
@@ -20,6 +20,7 @@ Dengan Docker Desktop berjalan:
 
 ```powershell
 docker compose up -d postgres redis
+docker compose run --rm migrate
 npm run start:dev
 ```
 
@@ -31,7 +32,45 @@ docker compose up --build
 
 API: `http://localhost:3000/api/v1/health/live` dan `http://localhost:3000/api/v1/health/ready`. Liveness hanya memeriksa proses. Readiness menghasilkan 503 ketika PostgreSQL unavailable; Redis outage menghasilkan 200 dengan status degraded jika PostgreSQL sehat.
 
-Foundation schema belum mempunyai domain models atau migrations. `SELECT 1` hanya membuktikan connection availability, bukan bahwa domain schema sudah siap. Migration-first startup, `btree_gist`, database role separation, bootstrap admin, dan integration tests terhadap PostgreSQL nyata masuk tahap 2. PostgreSQL account pada Compose saat ini hanya untuk local development; Compose ini bukan konfigurasi production hosting.
+Pada workspace Windows ini tersedia alternatif native: database development `medislot_local` pada cluster project `.local-db/cluster`, port 55432, dengan runtime role terpisah. Credential override disimpan di `.env.native` yang diabaikan Git; `.env` untuk setup Docker tetap dipertahankan. Jalankan `npm run build`, kemudian `npm run start:native` setelah cluster berjalan. API native memakai `http://localhost:3100/api/v1` karena port 3000 telah digunakan proses lain saat setup. Script ini memerlukan Node yang mendukung `--env-file` dan kedua file environment lokal tersedia. Tanpa Redis, API authentication tetap berjalan dan readiness berstatus degraded.
+
+Untuk menyalakan kembali cluster project pada mesin ini:
+
+```powershell
+& 'C:\Program Files\PostgreSQL\17\bin\pg_ctl.exe' -D '.local-db/cluster' -l '.local-db/postgres.log' -o '-p 55432 -h 127.0.0.1' -w start
+npm run start:native
+```
+
+Cluster native ini hanya untuk development lokal, memakai trust authentication pada loopback, dan tidak ditujukan untuk production. `start:native` tidak membuat cluster atau melakukan migration otomatis; provisioning/migrations pada `medislot_local` sudah dijalankan di workspace ini. Instalasi baru mengikuti setup Docker di atas.
+
+Compose menjalankan migration job dan provisioning runtime role sebelum API dimulai. API hanya menerima credential `medislot_app`; migration job memakai owner account. Readiness memeriksa koneksi serta keberadaan tables/index/constraints inti. Compose tetap ditujukan untuk local development, bukan production hosting.
+
+Untuk `.env` dari Foundation lama, jalankan `node scripts/setup-database-env.mjs` sekali. Script mempertahankan owner credential sebagai MIGRATION_DATABASE_URL, menambahkan runtime password bila belum ada, dan mengubah DATABASE_URL ke role runtime. Credential values tidak dicetak. Script tersebut sudah dijalankan pada workspace ini.
+
+Jangan reset volume/database yang sudah memiliki data. Migration owner harus mempunyai izin extension/schema DDL; runtime role tidak menjadi owner. `btree_gist` dibuat melalui migration sehingga replay di fresh/shadow database tetap menyertakannya.
+
+## Database dan seed
+
+```powershell
+npm run db:migrate
+npm run db:provision
+```
+
+CLI migration dan provisioning memakai MIGRATION_DATABASE_URL bila tersedia; aplikasi dan seeds memakai DATABASE_URL. `db:provision` memakai DB_RUNTIME_PASSWORD dan default role `medislot_app`; role khusus lain dapat diberikan melalui DB_RUNTIME_ROLE. Password runtime harus URL-safe, non-placeholder, minimal 24 karakter. Provisioning memerlukan migration account yang berwenang membuat role; pada provider managed, DBA dapat membuat role tersebut lebih dahulu dan grants ditinjau sesuai kebijakan provider.
+
+Admin bootstrap bersifat manual: set BOOTSTRAP_ADMIN_EMAIL dan BOOTSTRAP_ADMIN_PASSWORD melalui environment privat lalu jalankan `npm run db:seed:admin`. Tidak ada credential default. Script menolak jika admin sudah ada, menggunakan bcrypt cost 12, dan tidak mengubah account lama. Hapus environment bootstrap dari shell setelah selesai; jangan menambahkan nilainya ke dokumentasi atau command history publik.
+
+Demo seed hanya untuk synthetic data: NODE_ENV bukan production dan ALLOW_DEMO_SEED=true, lalu `npm run db:seed:demo`. Password demo acak tidak dicetak, sehingga seed tidak menciptakan shared default login. Seed tidak otomatis dijalankan pada startup.
+
+Desain relasi, lock/snapshot protocol, dan batas ORM terdapat di [database architecture](docs/architecture/database.md). Invariant BOOKED masih harus dikoordinasikan business transactions pada tahap appointment; diagnostic tersedia di scripts/check-slot-consistency.sql.
+
+## PostgreSQL integration tests
+
+Integration suite membutuhkan database terpisah dengan nama `medislot*_test`. Set MIGRATION_DATABASE_URL dan TEST_DATABASE_URL ke owner database test, DB_RUNTIME_ROLE ke `medislot_test_app`, serta DB_RUNTIME_PASSWORD privat untuk role test. Jalankan `npm run db:migrate`, `npm run db:provision`, kemudian `npm run test:integration`.
+
+Tests membuat synthetic fixtures tanpa TRUNCATE/reset atau menghapus database. Jangan menggunakan development/production database. Foundation unit/HTTP tests tetap berjalan melalui `npm test` tanpa dependency nyata. Integration suite terpisah dan fail closed bila TEST_DATABASE_URL tidak diberikan.
+
+CI memuat PostgreSQL disposable service, migration/provisioning, dan integration suite. Hasil tests lokal tersedia pada laporan verifikasi; status run GitHub dapat dilihat pada tab Actions repository.
 
 Password pada `.env` tidak boleh diganti untuk volume PostgreSQL yang sudah terinisialisasi tanpa memperbarui database credential. Docker environment variables tidak mengubah password account di volume lama. Jangan menghapus volume yang berisi data hanya untuk menyelesaikan masalah credential.
 
@@ -49,13 +88,19 @@ node scripts/smoke-http.mjs
 
 Smoke test membutuhkan `.env` valid dan port 3107 kosong. Script menjalankan hasil build sementara, memeriksa HTTP liveness/readiness, lalu menghentikan prosesnya. Readiness 503 diterima sebagai bukti controlled dependency failure, bukan keberhasilan koneksi database.
 
-HTTP tests memakai dependency probe stubs untuk memverifikasi aplikasi tanpa PostgreSQL/Redis nyata. Environment tests tidak membaca `.env` pribadi. Tests menggunakan config HTTP yang sama dengan runtime, termasuk parser limit 32 KiB, whitelist DTO, CORS, Helmet, envelope, exception filter, dan request correlation. Unit/integration tests domain akan ditambahkan bersama fitur.
+Foundation HTTP tests memakai dependency probe stubs untuk memverifikasi aplikasi tanpa PostgreSQL/Redis nyata. Authentication integration tests menjalankan HTTP Nest dengan PostgreSQL nyata dan role runtime terbatas. Environment tests tidak membaca `.env` pribadi. Tests menggunakan config HTTP yang sama dengan runtime, termasuk parser limit 32 KiB, whitelist DTO, CORS, Helmet, envelope, exception filter, dan request correlation.
 
-Rate limiter Foundation memakai memory per process dengan 100 requests per minute per IP pada routes aplikasi; health routes dikecualikan. Redis outage tidak memengaruhinya. Batas ini belum terdistribusi lintas instances; limiter khusus auth dan trusted reverse-proxy configuration ditambahkan saat dibutuhkan. Express trust proxy tidak diaktifkan sembarangan agar forwarded headers tidak dapat dipakai untuk bypass.
+Test files mengimpor `describe`, `it`, `expect`, hooks, dan mock API secara eksplisit dari `@jest/globals` (versi dipin sesuai Jest). `injectGlobals: false` memastikan test tidak bergantung pada ambient globals editor. Jalankan tests melalui `npm test`; file `.spec.ts` tidak dijalankan langsung dengan Node. Jika editor masih menampilkan error setelah dependencies dipasang melalui `npm ci`, restart TypeScript server dan buka folder project ini sebagai workspace.
+
+Rate limiter memakai memory per process dengan baseline 100 requests per minute per IP per route; register dibatasi 5 dan login 10. Health routes dikecualikan. Redis outage tidak memengaruhinya. Batas ini belum terdistribusi lintas instances. Express trust proxy tidak diaktifkan sembarangan agar forwarded headers tidak dapat dipakai untuk bypass.
+
+## Authentication
+
+API payload, permission, dan error codes tersedia di [Authentication API](docs/api/authentication.md). Keputusan security dan trade-offs tersedia di [ADR Authentication](docs/decisions/0003-authentication.md). Semua route terlindungi secara default, kecuali register/login/health. Setiap protected request membaca role dan isActive dari database tanpa cache. PasswordHash tidak dimuat pada response profil/list.
 
 Logs menggunakan JSON ConsoleLogger, requestId yang dibuat server, method, status, dan duration. URL/query/body/headers serta error messages tak terkontrol tidak dicatat. PostgreSQL probe error tidak membocorkan connection string. Cache-Control default no-store menjaga private responses; cache-aside Redis baru dikerjakan pada tahap 7.
 
-Hasil verifikasi serta keterbatasan lingkungan dicatat di [Foundation verification](docs/testing/FOUNDATION_VERIFICATION.md). CI workflow tersedia tetapi belum dijalankan pada GitHub. Blueprint struktur di bawah menampilkan penempatan semua bagian project; beberapa fitur/config kini sudah dibuat, fitur domain masih kosong.
+Hasil terbaru tersedia di [Database verification](docs/testing/DATABASE_VERIFICATION.md). [Foundation verification](docs/testing/FOUNDATION_VERIFICATION.md) merupakan snapshot tahap 1. Blueprint berikut menunjukkan penempatan project; database models tersedia, sementara feature controllers/services domain masih menunggu tahap selanjutnya.
 
 Spesifikasi terbaru: [PRD versi 1.2](docs/requirements/Healthcare_Appointment_Backend_PRD_v1.2.md). Payment Service dan payment status dari brief awal sengaja dikeluarkan dari MVP untuk memusatkan implementasi pada integritas appointment. Notification tetap menjadi extension setelah MVP stabil.
 
@@ -123,7 +168,7 @@ Urutan pengerjaan dan kriteria selesai: [Tahapan implementasi](docs/IMPLEMENTATI
 └── README.md
 ```
 
-File bertanda `Foundation tersedia` sudah dibuat. Domain models dan migrations pada Prisma masih dikerjakan pada tahap 2. Konfigurasi runtime ditempatkan pada root agar Nest CLI, package manager, dan Docker mudah digunakan.
+File bertanda `Foundation tersedia` sudah dibuat. Domain models dan migrations Prisma kini tersedia dari tahap 2. Konfigurasi runtime ditempatkan pada root agar Nest CLI, package manager, dan Docker mudah digunakan.
 
 ## Konvensi feature module
 

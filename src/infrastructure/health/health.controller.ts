@@ -2,8 +2,10 @@ import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
 import { DatabaseService } from '../database/database.service';
 import { RedisService } from '../cache/redis.service';
+import { Public } from '../../common/auth/access';
 
 @SkipThrottle()
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(

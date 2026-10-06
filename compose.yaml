@@ -1,10 +1,12 @@
 services:
   api:
-    build: .
+    build:
+      context: .
+      target: runtime
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: postgresql://${POSTGRES_USER:-medislot}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-medislot}
+      DATABASE_URL: postgresql://medislot_app:${DB_RUNTIME_PASSWORD:?Set DB_RUNTIME_PASSWORD}@postgres:5432/${POSTGRES_DB:-medislot}
       REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
@@ -13,6 +15,8 @@ services:
     ports:
       - '127.0.0.1:3000:3000'
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
@@ -28,6 +32,18 @@ services:
       interval: 15s
       timeout: 5s
       retries: 3
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-medislot}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-medislot}
+      DB_RUNTIME_ROLE: medislot_app
+      DB_RUNTIME_PASSWORD: ${DB_RUNTIME_PASSWORD:?Set DB_RUNTIME_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
   postgres:
     image: postgres:17.6-bookworm
     environment:

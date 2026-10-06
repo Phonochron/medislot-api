@@ -1,3 +1,5 @@
+import { tokenLifetime } from '../modules/auth/token-options';
+
 export interface Environment {
   NODE_ENV: 'development' | 'test' | 'production';
   PORT: number;
@@ -45,8 +47,11 @@ export function validateEnvironment(
       'JWT_SECRET must be a non-placeholder secret of at least 32 characters',
     );
   const expiry = String(input.JWT_EXPIRES_IN ?? '15m');
-  if (!/^[1-9]\d*[smhd]$/.test(expiry))
+  try {
+    tokenLifetime(expiry);
+  } catch {
     errors.push('JWT_EXPIRES_IN must be a positive duration such as 15m');
+  }
   const origins = required('CORS_ORIGINS')
     .split(',')
     .map((value) => value.trim());

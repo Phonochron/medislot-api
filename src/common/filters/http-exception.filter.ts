@@ -40,6 +40,13 @@ export class HttpExceptionFilter implements ExceptionFilter {
           : 500;
     const payload =
       exception instanceof HttpException ? exception.getResponse() : undefined;
+    const explicitCode =
+      typeof payload === 'object' &&
+      payload !== null &&
+      'code' in payload &&
+      typeof payload.code === 'string'
+        ? payload.code
+        : undefined;
     const message =
       typeof payload === 'object' && payload !== null && 'message' in payload
         ? payload.message
@@ -56,7 +63,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
     response.status(status).json({
       success: false,
       statusCode: status,
-      code: codes[status] ?? 'INTERNAL_ERROR',
+      code:
+        status >= 500
+          ? (codes[status] ?? 'INTERNAL_ERROR')
+          : (explicitCode ?? codes[status] ?? 'INTERNAL_ERROR'),
       message: status >= 500 ? 'Service temporarily unavailable' : safeMessage,
       requestId: request.requestId,
     });

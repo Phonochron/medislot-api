@@ -5,6 +5,7 @@ import {
   NestInterceptor,
 } from '@nestjs/common';
 import { map, Observable } from 'rxjs';
+import { PaginatedResult } from '../http/paginated-result';
 
 @Injectable()
 export class ResponseInterceptor implements NestInterceptor {
@@ -15,7 +16,8 @@ export class ResponseInterceptor implements NestInterceptor {
     return next.handle().pipe(
       map((data: unknown) => ({
         success: true,
-        data,
+        data: data instanceof PaginatedResult ? data.data : data,
+        ...(data instanceof PaginatedResult ? { meta: data.meta } : {}),
         message: 'Request successful',
       })),
     );
