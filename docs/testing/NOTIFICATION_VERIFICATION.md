@@ -1,5 +1,7 @@
 # Stage 9: Notification verification
 
+> Pembaruan finalisasi: laporan di bawah mempertahankan hasil pada saat tahap ini dikerjakan. Bukti CI terbaru untuk commit 270156e sudah diperiksa: 196 MVP tests, 13 notification tests tanpa skip, serta fresh core Compose lulus. Lihat [laporan finalisasi](FINALIZATION_VERIFICATION.md) untuk status saat ini dan batas profile notification/deployment.
+
 Date: 2026-10-07. Implementation is available with a **demo provider only**. Full RabbitMQ/container acceptance is pending locally; no email/SMS provider or external sending is enabled. Stage 9 was explicitly requested while Stage 8 Redis/Docker acceptance remained partial.
 
 ## Executed checks

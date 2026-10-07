@@ -1,5 +1,7 @@
 # Stage 8: MVP verification dan acceptance report
 
+> Pembaruan finalisasi: laporan di bawah mempertahankan hasil pada saat tahap ini dikerjakan. Bukti CI terbaru untuk commit 270156e sudah diperiksa: 196 MVP tests, 13 notification tests tanpa skip, serta fresh core Compose lulus. Lihat [laporan finalisasi](FINALIZATION_VERIFICATION.md) untuk status saat ini dan batas profile notification/deployment.
+
 Tanggal: **2026-10-07**. Implementasi verification/tooling tersedia; **full MVP acceptance belum dinyatakan selesai** karena Redis asli dan fresh Docker stack belum bisa dijalankan lokal. Tidak ada deploy/push pada tahap ini.
 
 Native evidence: Windows 11 (10.0.26200), Node **26.1.0**, PostgreSQL **17.4**, AMD Ryzen 7 7435HS / 16 logical CPUs / 11.69 GiB RAM. Docker/CI tetap mem-pin Node 24.11.1, PostgreSQL 17.6, Redis 7.4.6; versi native berbeda dan tidak disamakan dengan container runtime.

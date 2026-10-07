@@ -1,6 +1,6 @@
 {
   "name": "medislot-api",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "engines": {
     "node": ">=22.12.0 <27"
@@ -27,7 +27,10 @@
     "db:verify-migrations": "node scripts/verify-migrations.mjs",
     "benchmark:mvp": "node benchmarks/run.mjs",
     "test:bench": "node --test benchmarks/scenarios/metrics.test.mjs",
-    "test:notifications": "npm --prefix services/notification-service test"
+    "test:notifications": "npm --prefix services/notification-service test",
+    "demo:backend": "node scripts/demo-backend.mjs",
+    "test:demo": "node --test scripts/demo/*.test.mjs",
+    "release:check": "node scripts/verify-release.mjs"
   },
   "dependencies": {
     "@nestjs/common": "11.2.7",
@@ -72,5 +75,6 @@
     "@nestjs/swagger": {
       "js-yaml": "5.4.2"
     }
-  }
+  },
+  "description": "Healthcare appointment backend with PostgreSQL booking integrity, JWT access control, and optional notification workers."
 }

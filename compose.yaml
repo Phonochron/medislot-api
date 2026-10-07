@@ -1,4 +1,17 @@
 services:
+  backend-demo:
+    profiles: ['backend-demo']
+    build:
+      context: .
+      target: migrate
+    command: ['node', 'scripts/demo-backend.mjs']
+    environment:
+      NODE_ENV: development
+      DEMO_DATABASE_URL: postgresql://${POSTGRES_USER:-medislot}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/medislot_demo_test
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
   rabbitmq:
     profiles: ['notifications']
     image: rabbitmq:4.3.6-management

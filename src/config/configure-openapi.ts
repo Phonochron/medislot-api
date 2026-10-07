@@ -5,7 +5,7 @@ import { responseSchemas } from '../common/openapi/response-schemas';
 export function configureOpenApi(app: INestApplication): void {
   const config = new DocumentBuilder()
     .setTitle('MediSlot API')
-    .setVersion('0.1.0')
+    .setVersion('1.0.0')
     .setDescription(
       'Synthetic healthcare appointment portfolio API. UTC [start,end) slots. PostgreSQL is the source of truth. Public metadata may be stale by its cache TTL. No payment service. Private resource ownership failures return 404; role failures return 403. Error catalogue: docs/api/errors.md.',
     )

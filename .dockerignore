@@ -9,3 +9,4 @@ coverage
 *.docx
 benchmarks
 .local-db
+.demo-output

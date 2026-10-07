@@ -1,6 +1,6 @@
 # ADR 0009: Optional notifications through transactional outbox
 
-Status: implemented; full RabbitMQ/container acceptance pending. Stage 9 explicitly opened by the user while Stage 8 native verification is complete and Redis/Docker acceptance remains partial.
+Status: implemented; real RabbitMQ integration verified on [CI commit 270156e](https://github.com/Phonochron/medislot-api/actions/runs/37626636505). Separate notification-worker Compose acceptance remains pending. Stage 9 was explicitly opened while Stage 8 native Redis/Docker acceptance was partial; current evidence is in the [finalization report](../testing/FINALIZATION_VERIFICATION.md).
 
 ## Transaction boundary
 

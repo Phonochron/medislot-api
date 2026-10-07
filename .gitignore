@@ -10,3 +10,4 @@ coverage/
 .prd-work/
 *.docx
 .local-db/
+.demo-output/

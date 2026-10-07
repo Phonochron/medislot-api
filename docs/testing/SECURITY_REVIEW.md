@@ -1,5 +1,7 @@
 # MVP security review
 
+> Pembaruan finalisasi: laporan di bawah mempertahankan hasil pada saat tahap ini dikerjakan. Bukti CI terbaru untuk commit 270156e sudah diperiksa: 196 MVP tests, 13 notification tests tanpa skip, serta fresh core Compose lulus. Lihat [laporan finalisasi](FINALIZATION_VERIFICATION.md) untuk status saat ini dan batas profile notification/deployment.
+
 Tanggal: 2026-10-07. Review aplikasi portfolio synthetic; bukan sertifikasi compliance healthcare atau klaim production readiness.
 
 ## Boundary yang terverifikasi
