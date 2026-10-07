@@ -23,6 +23,7 @@ export class DatabaseService implements OnModuleDestroy {
           to_regclass('public.appointments') IS NOT NULL
           AND to_regprocedure('public.write_schedule(text,uuid,uuid,timestamptz,timestamptz,schedule_status)') IS NOT NULL
           AND to_regclass('public.appointment_audits') IS NOT NULL
+          AND to_regprocedure('public.create_appointment(uuid,uuid,text)') IS NOT NULL
           AND to_regclass('public.appointments_one_active_per_schedule') IS NOT NULL
           AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'appointments_patient_no_overlap'
             AND conrelid = to_regclass('public.appointments'))

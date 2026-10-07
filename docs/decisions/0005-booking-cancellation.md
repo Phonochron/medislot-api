@@ -1,0 +1,17 @@
+# ADR 0005: Atomic booking dan cancellation
+
+Tanggal: 2026-10-07. Status: accepted untuk tahap 5.
+
+AppointmentsController membatasi role dan DTO. AppointmentsQueries menangani scoped reads dan pagination; AppointmentsService menangani mutation transaksi. Explicit appointmentSelect membatasi informasi privat. AppointmentAuditService menerima transaction client wajib, sehingga audit tidak dapat commit pada koneksi terpisah. Pure appointment.rules mendefinisikan cutoff dan cancellation state, termasuk idempotent repeat.
+
+Booking memakai Read Committed dan Schedule FOR UPDATE. State dibaca ulang setelah lock; overlap precheck memberi error ramah, sedangkan partial unique index dan patient exclusion tetap pertahanan akhir. Tidak ada Patient FOR UPDATE: integritas overlap bukan konvensi application lock. Dua account peserta dikunci FOR SHARE dengan urutan UUID, dibaca isActive dari hasil lock, dan ditahan sampai commit. Ini mengoordinasikan deactivation; FOR KEY SHARE tidak memblokir update isActive. Cancellation memakai urutan appointment kemudian schedule; tidak mengambil account locks dan tetap dapat dilakukan admin bagi peserta nonaktif. Schedule mutation tetap tidak mengambil appointment lock setelah slot lock.
+
+Cutoff memakai PostgreSQL clock_timestamp setelah lock diperoleh, bukan NOW() yang mengacu pada awal transaksi atau waktu sebelum menunggu. Booking/cancellation yang menunggu sampai slot dimulai harus ditolak. Cancelled repeat kembali segera setelah ownership dan appointment lock diperiksa; tidak mengubah slot yang mungkin sudah diisi appointment baru.
+
+Prisma 6 tidak mengekspos constraint name secara terstruktur pada seluruh raw SQL error. Migration kelima menambahkan SECURITY INVOKER create_appointment, mengikuti write_schedule: INSERT statis dalam exception subtransaction mengembalikan id atau constraint/SQLSTATE. Hanya integrity_constraint_violation yang ditangkap; tidak ada parsing pesan SQL atau dynamic SQL. Service menerjemahkan known constraint menjadi 409 dan melempar error agar outer transaction rollback. Unknown failure tetap fail closed. Function tidak memperoleh table privileges melebihi caller, dan tidak menyimpan audit/status slot sendiri; keduanya tetap di caller transaction. Readiness memeriksa function baru.
+
+BOOKED tetap redundancy yang disengaja. CREATED dan CANCELLED audit, appointment state, serta slot status commit bersama. Terminal attendance kelak mempertahankan BOOKED. Read-only reconciliation query mendeteksi drift; tidak ada automatic repair. Account deactivation tidak menghapus history atau otomatis cancel appointment. Private reason tidak dicatat pada application logs atau public directory.
+
+Transaction maxWait 5 detik, timeout 20 detik. Transient deadlock/serialization retries masih tahap 6; business conflicts tidak akan diretry. POST idempotency keys tetap future improvement sesuai PRD. HTTP integration menjalankan transaksi dengan runtime role; fault injection pada audit terjadi setelah real database insert, lalu memverifikasi rollback appointment, slot, dan audit.
+
+Referensi: [PostgreSQL row locks dan deadlocks](https://www.postgresql.org/docs/17/explicit-locking.html), [PL/pgSQL exception subtransactions](https://www.postgresql.org/docs/17/plpgsql-control-structures.html#PLPGSQL-ERROR-TRAPPING), [date/time functions](https://www.postgresql.org/docs/17/functions-datetime.html#FUNCTIONS-DATETIME-CURRENT).

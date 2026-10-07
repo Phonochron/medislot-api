@@ -10,6 +10,7 @@ import { DoctorsModule } from './modules/doctors/doctors.module';
 import { PatientsModule } from './modules/patients/patients.module';
 import { SpecialitiesModule } from './modules/specialities/specialities.module';
 import { SchedulesModule } from './modules/schedules/schedules.module';
+import { AppointmentsModule } from './modules/appointments/appointments.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { SchedulesModule } from './modules/schedules/schedules.module';
     PatientsModule,
     SpecialitiesModule,
     SchedulesModule,
+    AppointmentsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

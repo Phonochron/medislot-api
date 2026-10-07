@@ -2,7 +2,7 @@
 
 Backend portfolio untuk doctor directory, schedule, appointment booking, cancellation, dan reschedule. Target stack: NestJS, TypeScript, Prisma, PostgreSQL, Redis, Jest, dan Docker.
 
-Status saat ini: Foundation, database, Authentication, dan Core Domain tersedia. Tahap 4 menambahkan speciality administration, doctor provisioning/directory, patient profile, serta schedule creation/list/update/delete dengan ownership dan integritas waktu/history. Appointment business services belum diimplementasikan. Folder kosong untuk tahap berikutnya menggunakan `.gitkeep`.
+Status saat ini: tahap 1–5 tersedia: Foundation, database, Authentication, Core Domain, serta booking dan cancellation. Appointment creation, private retrieval, cancellation idempotent, slot occupancy, dan audit disimpan secara atomik dengan PostgreSQL constraints/row locks. Reschedule dan terminal attendance endpoints dilanjutkan pada tahap 6. Folder kosong untuk tahap berikutnya menggunakan `.gitkeep`.
 
 ## Menjalankan Foundation
 
@@ -103,6 +103,12 @@ API payload, permission, dan error codes tersedia di [Authentication API](docs/a
 Directory doctor, speciality list, dan doctor schedules dapat dibaca tanpa login. Public responses tidak mengambil email, license, patient identity, atau appointment reason. Admin menyediakan doctor dan mengelola speciality; doctor/patient mengelola profil masing-masing. Schedule mutations memakai transaksi/row locks dan database constraints, dengan konflik overlap/history diterjemahkan ke code PRD.
 
 Kontrak lengkap: [Core Domain API](docs/api/core-domain.md), [ADR schedule writes](docs/decisions/0004-core-domain.md), dan [laporan tahap 4](docs/testing/CORE_DOMAIN_VERIFICATION.md). Setelah update source, jalankan migration dan build sebelum restart API. Readiness sekarang juga memeriksa fungsi `write_schedule` dari migration tahap 4.
+
+## Booking dan cancellation
+
+POST `/appointments` untuk patient sendiri atau admin atas nama patient; GET `/appointments/me` untuk patient/doctor sendiri, GET `/appointments` khusus admin, dan GET `/appointments/:id` bagi pemilik/doctor terkait/admin. PATCH `/appointments/:id/cancellation` memerlukan reason 1–500 karakter sebelum startTime. Cancellation ulang tidak menambah audit dan tidak melepaskan slot yang sudah dibooking kembali. Private reason hanya tersedia bagi pihak berwenang.
+
+Kontrak/payload: [Appointment API](docs/api/appointments.md). Lock, database clock, structured constraint mapping, dan audit transaction: [ADR 0005](docs/decisions/0005-booking-cancellation.md). Bukti 20 concurrent clients dan rollback: [laporan tahap 5](docs/testing/BOOKING_CANCELLATION_VERIFICATION.md). [Reconciliation SQL](docs/operations/appointment-reconciliation.sql) mendeteksi occupancy drift tanpa automatic repair. Jalankan migration kelima sebelum build/restart; readiness memeriksa fungsi `create_appointment`. Tidak ada dependency baru.
 
 Logs menggunakan JSON ConsoleLogger, requestId yang dibuat server, method, status, dan duration. URL/query/body/headers serta error messages tak terkontrol tidak dicatat. PostgreSQL probe error tidak membocorkan connection string. Cache-Control default no-store menjaga private responses; cache-aside Redis baru dikerjakan pada tahap 7.
 
