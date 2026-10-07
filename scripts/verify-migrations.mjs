@@ -70,6 +70,11 @@ try {
     functions.rows.some((row) => row.prosecdef)
   )
     throw new Error('Fresh schema invariant/helper checks failed');
+  const outbox = await client.query(
+    "SELECT EXISTS(SELECT 1 FROM pg_trigger WHERE tgname='appointment_notification_outbox' AND tgrelid='appointment_audits'::regclass AND tgenabled='O') AS trigger, to_regclass('notification_outbox') IS NOT NULL AS present",
+  );
+  if (!outbox.rows[0].trigger || !outbox.rows[0].present)
+    throw new Error('Notification outbox migration missing');
   console.log(
     JSON.stringify({
       database: name,
@@ -79,6 +84,7 @@ try {
       exclusionConstraints: 2,
       activeUniqueIndex: true,
       invokerHelpers: 3,
+      notificationOutbox: true,
     }),
   );
 } finally {

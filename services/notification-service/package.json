@@ -1,0 +1,20 @@
+{
+  "name": "medislot-notification-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0 <27"
+  },
+  "scripts": {
+    "start": "node src/main.mjs consumer",
+    "publisher": "node src/main.mjs publisher",
+    "migrate": "node src/migrate.mjs",
+    "test": "node --test test/*.test.mjs",
+    "status": "node src/status.mjs"
+  },
+  "dependencies": {
+    "amqplib": "0.10.9",
+    "pg": "8.23.1"
+  }
+}

@@ -5,6 +5,7 @@ import { fixtures, integrationPool } from '../helpers/database-fixtures';
 describe('Runtime database privileges', () => {
   let owner: Pool;
   let runtime: Pool;
+  let publisher: Pool;
   beforeAll(() => {
     owner = integrationPool();
     const url = new URL(process.env.TEST_DATABASE_URL!);
@@ -14,9 +15,20 @@ describe('Runtime database privileges', () => {
       connectionString: url.toString(),
       connectionTimeoutMillis: 2000,
     });
+    url.username =
+      process.env.DB_PUBLISHER_ROLE ??
+      `${process.env.DB_RUNTIME_ROLE ?? 'medislot_test_app'}_publisher`;
+    url.password =
+      process.env.DB_PUBLISHER_PASSWORD ??
+      process.env.DB_RUNTIME_PASSWORD ??
+      '';
+    publisher = new Pool({
+      connectionString: url.toString(),
+      connectionTimeoutMillis: 2000,
+    });
   });
   afterAll(async () => {
-    await Promise.all([owner?.end(), runtime?.end()]);
+    await Promise.all([owner?.end(), runtime?.end(), publisher?.end()]);
   });
 
   it('can insert a booking and lets triggers lock/update its schedule', async () => {
@@ -49,6 +61,30 @@ describe('Runtime database privileges', () => {
     ).rejects.toMatchObject({ code: '42501' });
     await expect(
       runtime.query('CREATE ROLE runtime_should_not_create_role'),
+    ).rejects.toMatchObject({ code: '42501' });
+  });
+  it('publisher can read/update outbox but cannot read patient data, alter appointments or insert events', async () => {
+    await expect(
+      publisher.query('SELECT count(*) FROM notification_outbox'),
+    ).resolves.toBeDefined();
+    await expect(
+      publisher.query(
+        "UPDATE notification_outbox SET status='PUBLISHED' WHERE false",
+      ),
+    ).resolves.toBeDefined();
+    for (const sql of [
+      'SELECT * FROM users',
+      'SELECT * FROM patients',
+      'SELECT * FROM appointments',
+      "UPDATE appointments SET status='CANCELLED' WHERE false",
+      'DELETE FROM notification_outbox WHERE false',
+      "INSERT INTO notification_outbox(event_id,payload) VALUES(gen_random_uuid(),'{}')",
+    ])
+      await expect(publisher.query(sql)).rejects.toMatchObject({
+        code: '42501',
+      });
+    await expect(
+      runtime.query("UPDATE notification_outbox SET status='DEAD' WHERE false"),
     ).rejects.toMatchObject({ code: '42501' });
   });
 });

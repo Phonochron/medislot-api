@@ -1,4 +1,71 @@
 services:
+  rabbitmq:
+    profiles: ['notifications']
+    image: rabbitmq:4.3.6-management
+    environment:
+      RABBITMQ_DEFAULT_USER: medislot
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-${DB_RUNTIME_PASSWORD:?Set DB_RUNTIME_PASSWORD}}
+    ports:
+      - '127.0.0.1:5672:5672'
+      - '127.0.0.1:15672:15672'
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 15
+  notification-db:
+    profiles: ['notifications']
+    image: postgres:17.6-bookworm
+    environment:
+      POSTGRES_USER: notification_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: notifications
+    volumes:
+      - notification_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U notification_owner -d notifications']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  notification-migrate:
+    profiles: ['notifications']
+    build: ./services/notification-service
+    command: ['node', 'src/migrate.mjs']
+    environment:
+      DATABASE_URL: postgresql://notification_owner:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@notification-db:5432/notifications
+      NOTIFICATION_RUNTIME_PASSWORD: ${NOTIFICATION_RUNTIME_PASSWORD:-${DB_RUNTIME_PASSWORD:?Set DB_RUNTIME_PASSWORD}}
+    depends_on:
+      notification-db:
+        condition: service_healthy
+    restart: 'no'
+  notification-service:
+    profiles: ['notifications']
+    build: ./services/notification-service
+    environment:
+      DATABASE_URL: postgresql://notification_app:${NOTIFICATION_RUNTIME_PASSWORD:-${DB_RUNTIME_PASSWORD:?Set DB_RUNTIME_PASSWORD}}@notification-db:5432/notifications
+      RABBITMQ_URL: amqp://medislot:${RABBITMQ_PASSWORD:-${DB_RUNTIME_PASSWORD:?Set DB_RUNTIME_PASSWORD}}@rabbitmq:5672?heartbeat=10
+      NOTIFICATION_PROVIDER: demo
+    depends_on:
+      notification-migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+  outbox-publisher:
+    profiles: ['notifications']
+    build: ./services/notification-service
+    command: ['node', 'src/main.mjs', 'publisher']
+    environment:
+      DATABASE_URL: postgresql://medislot_publisher:${DB_PUBLISHER_PASSWORD:-${DB_RUNTIME_PASSWORD:?Set DB_RUNTIME_PASSWORD}}@postgres:5432/${POSTGRES_DB:-medislot}
+      RABBITMQ_URL: amqp://medislot:${RABBITMQ_PASSWORD:-${DB_RUNTIME_PASSWORD:?Set DB_RUNTIME_PASSWORD}}@rabbitmq:5672?heartbeat=10
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
   demo-seed:
     profiles: ['demo']
     build:
@@ -53,7 +120,9 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-medislot}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-medislot}
       DB_RUNTIME_ROLE: medislot_app
+      DB_PUBLISHER_ROLE: medislot_publisher
       DB_RUNTIME_PASSWORD: ${DB_RUNTIME_PASSWORD:?Set DB_RUNTIME_PASSWORD}
+      DB_PUBLISHER_PASSWORD: ${DB_PUBLISHER_PASSWORD:-${DB_RUNTIME_PASSWORD:?Set DB_RUNTIME_PASSWORD}}
     depends_on:
       postgres:
         condition: service_healthy
@@ -83,4 +152,6 @@ services:
       timeout: 3s
       retries: 10
 volumes:
+  rabbitmq_data:
+  notification_data:
   postgres_data:

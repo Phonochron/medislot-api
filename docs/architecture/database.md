@@ -11,6 +11,7 @@ erDiagram
   SCHEDULES ||--o{ APPOINTMENTS : historical_bookings
   PATIENTS ||--o{ APPOINTMENTS : books
   APPOINTMENTS ||--o{ APPOINTMENT_AUDITS : records
+  APPOINTMENT_AUDITS ||--o| NOTIFICATION_OUTBOX : emits
   USERS ||--o{ APPOINTMENT_AUDITS : acts
   SCHEDULES o|--o{ APPOINTMENT_AUDITS : previous_slot
   SCHEDULES o|--o{ APPOINTMENT_AUDITS : next_slot

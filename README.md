@@ -258,9 +258,9 @@ Unit tests menggunakan file `*.spec.ts` di samping implementation. `test/integra
 
 ## Extension notification
 
-Folder notification belum dibuat karena merupakan tahap lanjutan. Saat dibutuhkan, producer dan outbox worker tetap berada di backend ini, misalnya `src/infrastructure/messaging` dan `src/modules/notifications`. Notification microservice memiliki aplikasi, dependencies, tests, dan Dockerfile sendiri dalam `services/notification-service`.
+Tahap 9 menyediakan transactional outbox pada audit appointment dan worker RabbitMQ terpisah dalam `services/notification-service`. Publisher dan consumer memakai package/lockfile serta Dockerfile sendiri. Demo provider mencatat receipt tanpa mengirim email/SMS nyata. API tidak memerlukan RabbitMQ untuk startup atau booking.
 
-Outbox write harus mengikuti transaksi appointment. RabbitMQ publisher dan consumer menangani retry serta duplicate delivery secara idempotent. Pemisahan service dilakukan setelah acceptance MVP terpenuhi.
+Outbox mengikuti transaksi appointment. Event IDs, leases, bounded retries/backoff, durable inbox, publisher confirms dan DLQ menangani crash/replay. Profile Compose `notifications` mengaktifkan worker; tanpa profile, event tetap tersimpan untuk diproses kemudian. [Runbook](docs/operations/notifications.md), [ADR](docs/decisions/0009-notification-outbox.md), dan [verification report](docs/testing/NOTIFICATION_VERIFICATION.md) menjelaskan setup serta batasnya. Pengujian RabbitMQ/Docker penuh masih pending lokal; tahap 9 dibuka atas permintaan pengguna.
 
 
 ## Verifikasi MVP (tahap 8)

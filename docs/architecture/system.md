@@ -14,6 +14,11 @@ flowchart LR
   Booking --> Tx[Ordered row locks / retry / audit]
   Tx --> PG
   PG --> Integrity[Snapshot triggers / unique and exclusion constraints]
+  PG --> Outbox[Audit trigger / transactional outbox]
+  Outbox --> Publisher[Optional publisher / lease and retry]
+  Publisher --> Rabbit[(RabbitMQ)]
+  Rabbit --> Consumer[Notification consumer / durable inbox]
+  Consumer --> Demo[Demo receipts / no external send]
   HTTP --> Logs[Structured logs / requestId]
 ```
 
@@ -32,10 +37,11 @@ sequenceDiagram
   API->>DB: Create CONFIRMED + snapshot trigger
   DB->>DB: Unique/exclusion constraints
   API->>DB: BOOKED slot + CREATED audit
+  DB->>DB: Audit trigger inserts notification outbox
   API->>DB: COMMIT
   API-->>C: 201 success envelope
 ```
 
 Doctor metadata cache memakai TTL dan post-commit key deletion. Public detail tetap memeriksa active visibility; directory membership boleh stale hingga 60 detik. Schedule/availability/private profile/appointments tidak dicache. Redis failure menghasilkan fallback database dan health degraded.
 
-Schema dan ERD: [database.md](database.md). Pilihan ORM, privilege, auth, lifecycle, cache, dan MVP verification dicatat pada `docs/decisions`. Payment tidak termasuk MVP; notification/outbox ditunda ke extension dan tidak menjadi dependency core booking.
+Schema dan ERD: [database.md](database.md). Pilihan ORM, privilege, auth, lifecycle, cache, MVP verification, dan [notification outbox](../decisions/0009-notification-outbox.md) dicatat pada `docs/decisions`. Payment tidak termasuk MVP. Notification worker opsional; broker/provider bukan dependency transaksi booking. Intent outbox tetap ditulis secara atomik dengan audit.

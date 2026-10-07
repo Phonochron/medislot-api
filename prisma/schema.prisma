@@ -138,23 +138,41 @@ model Appointment {
 }
 
 model AppointmentAudit {
-  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  appointmentId      String             @map("appointment_id") @db.Uuid
-  actorUserId        String             @map("actor_user_id") @db.Uuid
+  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  appointmentId      String              @map("appointment_id") @db.Uuid
+  actorUserId        String              @map("actor_user_id") @db.Uuid
   action             AuditAction
-  previousStatus     AppointmentStatus? @map("previous_status")
-  newStatus          AppointmentStatus  @map("new_status")
-  oldScheduleId      String?            @map("old_schedule_id") @db.Uuid
-  newScheduleId      String?            @map("new_schedule_id") @db.Uuid
-  cancellationReason String?            @map("cancellation_reason") @db.VarChar(500)
-  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  appointment        Appointment        @relation(fields: [appointmentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  actor              User               @relation(fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  oldSchedule        Schedule?          @relation("OldSchedule", fields: [oldScheduleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  newSchedule        Schedule?          @relation("NewSchedule", fields: [newScheduleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  previousStatus     AppointmentStatus?  @map("previous_status")
+  newStatus          AppointmentStatus   @map("new_status")
+  oldScheduleId      String?             @map("old_schedule_id") @db.Uuid
+  newScheduleId      String?             @map("new_schedule_id") @db.Uuid
+  cancellationReason String?             @map("cancellation_reason") @db.VarChar(500)
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  appointment        Appointment         @relation(fields: [appointmentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actor              User                @relation(fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  oldSchedule        Schedule?           @relation("OldSchedule", fields: [oldScheduleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  newSchedule        Schedule?           @relation("NewSchedule", fields: [newScheduleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  notification       NotificationOutbox?
 
   @@index([appointmentId, createdAt], map: "audits_appointment_created_idx")
   @@index([oldScheduleId], map: "audits_old_schedule_idx")
   @@index([newScheduleId], map: "audits_new_schedule_idx")
   @@map("appointment_audits")
+}
+
+// Written by the audit trigger; partial pending index lives in the SQL migration.
+model NotificationOutbox {
+  eventId        String           @id @map("event_id") @db.Uuid
+  payload        Json
+  status         String           @default("PENDING")
+  attempts       Int              @default(0)
+  availableAt    DateTime         @default(now()) @map("available_at") @db.Timestamptz
+  leaseToken     String?          @map("lease_token") @db.Uuid
+  publishedAt    DateTime?        @map("published_at") @db.Timestamptz
+  deadLetteredAt DateTime?        @map("dead_lettered_at") @db.Timestamptz
+  lastError      String?          @map("last_error")
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  audit          AppointmentAudit @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@map("notification_outbox")
 }

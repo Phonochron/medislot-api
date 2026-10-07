@@ -8,6 +8,16 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     services:
+      rabbitmq:
+        image: rabbitmq:4.3.6-management
+        env:
+          RABBITMQ_DEFAULT_USER: test
+          RABBITMQ_DEFAULT_PASS: synthetic-ci-broker-password
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 10s --health-timeout 5s --health-retries 15
       redis:
         image: redis:7.4.6-bookworm
         ports:
@@ -28,6 +38,7 @@ jobs:
           --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       TEST_REDIS_URL: redis://127.0.0.1:6379/15
+      TEST_RABBITMQ_URL: amqp://test:synthetic-ci-broker-password@127.0.0.1:5672?heartbeat=10
       DATABASE_URL: postgresql://test:test@localhost:5432/medislot_test
       TEST_DATABASE_URL: postgresql://test:test@localhost:5432/medislot_test
       DB_RUNTIME_ROLE: medislot_test_app
@@ -39,6 +50,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm ci --prefix services/notification-service
       - run: npm run prisma:generate
       - run: npm run prisma:validate
       - run: npm run db:migrate
@@ -48,6 +60,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:bench
+      - run: npm run test:notifications
       - run: npm run test:mvp
       - run: npm run build
       - uses: actions/upload-artifact@v4

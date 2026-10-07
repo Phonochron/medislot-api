@@ -10,9 +10,9 @@
     "start": "node dist/main.js",
     "start:native": "node --env-file=.env --env-file=.env.native dist/main.js",
     "start:dev": "nest start --watch",
-    "lint": "eslint src test scripts prisma/seeds prisma.config.ts benchmarks",
-    "format": "prettier --write src test scripts prisma/seeds *.json *.ts *.mjs *.cjs *.yaml .github/workflows/*.yaml benchmarks/**/*.mjs",
-    "format:check": "prettier --check src test scripts prisma/seeds *.json *.ts *.mjs *.cjs *.yaml .github/workflows/*.yaml benchmarks/**/*.mjs",
+    "lint": "eslint src test scripts prisma/seeds prisma.config.ts benchmarks services/notification-service/src services/notification-service/test",
+    "format": "prettier --write src test scripts prisma/seeds *.json *.ts *.mjs *.cjs *.yaml .github/workflows/*.yaml benchmarks/**/*.mjs services/notification-service/**/*.mjs services/notification-service/package.json",
+    "format:check": "prettier --check src test scripts prisma/seeds *.json *.ts *.mjs *.cjs *.yaml .github/workflows/*.yaml benchmarks/**/*.mjs services/notification-service/**/*.mjs services/notification-service/package.json",
     "typecheck": "tsc --noEmit",
     "test": "jest --runInBand",
     "test:cov": "jest --runInBand --coverage",
@@ -26,7 +26,8 @@
     "test:mvp": "jest --config jest.mvp.config.cjs --runInBand --coverage",
     "db:verify-migrations": "node scripts/verify-migrations.mjs",
     "benchmark:mvp": "node benchmarks/run.mjs",
-    "test:bench": "node --test benchmarks/scenarios/metrics.test.mjs"
+    "test:bench": "node --test benchmarks/scenarios/metrics.test.mjs",
+    "test:notifications": "npm --prefix services/notification-service test"
   },
   "dependencies": {
     "@nestjs/common": "11.2.7",

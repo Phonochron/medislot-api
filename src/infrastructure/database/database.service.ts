@@ -23,6 +23,9 @@ export class DatabaseService implements OnModuleDestroy {
           to_regclass('public.appointments') IS NOT NULL
           AND to_regprocedure('public.write_schedule(text,uuid,uuid,timestamptz,timestamptz,schedule_status)') IS NOT NULL
           AND to_regclass('public.appointment_audits') IS NOT NULL
+          AND to_regclass('public.notification_outbox') IS NOT NULL
+          AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname='appointment_notification_outbox'
+            AND tgrelid=to_regclass('public.appointment_audits') AND tgenabled='O')
           AND to_regprocedure('public.create_appointment(uuid,uuid,text)') IS NOT NULL
           AND to_regprocedure('public.reschedule_appointment(uuid,uuid)') IS NOT NULL
           AND to_regclass('public.appointments_one_active_per_schedule') IS NOT NULL
