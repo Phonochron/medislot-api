@@ -20,6 +20,8 @@ import {
   CancelAppointmentDto,
   AppointmentQueryDto,
   AdminAppointmentQueryDto,
+  RescheduleAppointmentDto,
+  UpdateAppointmentStatusDto,
 } from './appointments.dto';
 
 @Controller('appointments')
@@ -55,5 +57,19 @@ export class AppointmentsController {
     @Body() input: CancelAppointmentDto,
   ) {
     return this.appointments.cancel(actor, id, input);
+  }
+  @Roles('PATIENT', 'ADMIN') @Patch(':id/reschedule') reschedule(
+    @CurrentUser() actor: AuthPrincipal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() input: RescheduleAppointmentDto,
+  ) {
+    return this.appointments.reschedule(actor, id, input);
+  }
+  @Roles('DOCTOR', 'ADMIN') @Patch(':id/status') status(
+    @CurrentUser() actor: AuthPrincipal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() input: UpdateAppointmentStatusDto,
+  ) {
+    return this.appointments.setStatus(actor, id, input);
   }
 }

@@ -46,10 +46,12 @@ describe('Authentication HTTP with real PostgreSQL', () => {
       CORS_ORIGINS: 'http://localhost:3001',
       LOG_LEVEL: 'error',
     });
-    const { AppModule } = await import('../../src/app.module');
-    const { configureApplication } = await import(
-      '../../src/config/configure-application'
-    );
+    const { AppModule } = jest.requireActual<
+      typeof import('../../src/app.module')
+    >('../../src/app.module');
+    const { configureApplication } = jest.requireActual<
+      typeof import('../../src/config/configure-application')
+    >('../../src/config/configure-application');
     const module = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();

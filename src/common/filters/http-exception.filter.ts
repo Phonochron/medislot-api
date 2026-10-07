@@ -65,7 +65,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
       statusCode: status,
       code:
         status >= 500
-          ? (codes[status] ?? 'INTERNAL_ERROR')
+          ? status === 503 && explicitCode === 'TRANSACTION_RETRY_EXHAUSTED'
+            ? explicitCode
+            : (codes[status] ?? 'INTERNAL_ERROR')
           : (explicitCode ?? codes[status] ?? 'INTERNAL_ERROR'),
       message: status >= 500 ? 'Service temporarily unavailable' : safeMessage,
       requestId: request.requestId,

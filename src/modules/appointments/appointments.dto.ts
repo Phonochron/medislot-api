@@ -12,6 +12,12 @@ export class CreateAppointmentDto {
 export class CancelAppointmentDto {
   @Trim() @IsString() @MinLength(1) @MaxLength(500) reason!: string;
 }
+export class RescheduleAppointmentDto {
+  @IsUUID() scheduleId!: string;
+}
+export class UpdateAppointmentStatusDto {
+  @IsIn(['COMPLETED', 'NO_SHOW']) status!: 'COMPLETED' | 'NO_SHOW';
+}
 export class AppointmentQueryDto extends PaginationDto {
   @Present()
   @IsIn(['CONFIRMED', 'CANCELLED', 'COMPLETED', 'NO_SHOW'])

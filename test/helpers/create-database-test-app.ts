@@ -1,5 +1,6 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import { jest } from '@jest/globals';
 
 export async function createDatabaseTestApp(secret: string) {
   const owner = process.env.TEST_DATABASE_URL;
@@ -20,10 +21,14 @@ export async function createDatabaseTestApp(secret: string) {
     CORS_ORIGINS: 'http://localhost:3001',
     LOG_LEVEL: 'error',
   });
-  const { AppModule } = await import('../../src/app.module');
-  const { configureApplication } = await import(
-    '../../src/config/configure-application'
-  );
+  // Load after setting test environment; use Jest's CommonJS loader so no
+  // native ESM/experimental VM support is needed for the test application.
+  const { AppModule } = jest.requireActual<
+    typeof import('../../src/app.module')
+  >('../../src/app.module');
+  const { configureApplication } = jest.requireActual<
+    typeof import('../../src/config/configure-application')
+  >('../../src/config/configure-application');
   const module = await Test.createTestingModule({
     imports: [AppModule],
   }).compile();

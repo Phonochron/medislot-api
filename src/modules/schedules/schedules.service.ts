@@ -9,6 +9,7 @@ import { Prisma, type ScheduleStatus } from '@prisma/client';
 import { DatabaseService } from '../../infrastructure/database/database.service';
 import { databaseOperation } from '../../infrastructure/database/database-operation';
 import { databaseConflict } from '../../infrastructure/database/database-error';
+import { databaseTransaction } from '../../infrastructure/database/database-transaction';
 import type { AuthPrincipal } from '../../common/auth/access';
 import { dateRange, futureSlot } from '../../common/validation/time';
 import { PaginatedResult } from '../../common/http/paginated-result';
@@ -89,99 +90,93 @@ export class SchedulesService {
       throw new BadRequestException(['doctorId is derived from your account']);
     if (actor.role === 'ADMIN' && !input.doctorId)
       throw new BadRequestException(['doctorId is required for admin']);
-    return databaseOperation(() =>
-      this.database.client.$transaction(async (tx) => {
-        const doctor =
-          actor.role === 'DOCTOR'
-            ? await tx.doctor.findUnique({
-                where: { userId: actor.id },
-                select: { id: true },
-              })
-            : await tx.doctor.findUnique({
-                where: { id: input.doctorId! },
-                select: { id: true },
-              });
-        if (!doctor) throw new NotFoundException();
-        // Serialize the application's slot writers for this doctor; the exclusion
-        // constraint remains the final invariant for writes outside this protocol.
-        await tx.$queryRaw`SELECT id FROM doctors WHERE id=${doctor.id}::uuid FOR UPDATE`;
-        const start = new Date(input.startTime),
-          end = new Date(input.endTime);
-        futureSlot(start, end);
-        const id = await this.write(
-          tx,
-          'CREATE',
-          null,
-          doctor.id,
-          start,
-          end,
-          'AVAILABLE',
-        );
-        return tx.schedule.findUniqueOrThrow({
-          where: { id },
-          select: scheduleSelect,
-        });
-      }),
-    );
+    return databaseTransaction(this.database.client, async (tx) => {
+      const doctor =
+        actor.role === 'DOCTOR'
+          ? await tx.doctor.findUnique({
+              where: { userId: actor.id },
+              select: { id: true },
+            })
+          : await tx.doctor.findUnique({
+              where: { id: input.doctorId! },
+              select: { id: true },
+            });
+      if (!doctor) throw new NotFoundException();
+      // Serialize the application's slot writers for this doctor; the exclusion
+      // constraint remains the final invariant for writes outside this protocol.
+      await tx.$queryRaw`SELECT id FROM doctors WHERE id=${doctor.id}::uuid FOR UPDATE`;
+      const start = new Date(input.startTime),
+        end = new Date(input.endTime);
+      futureSlot(start, end);
+      const id = await this.write(
+        tx,
+        'CREATE',
+        null,
+        doctor.id,
+        start,
+        end,
+        'AVAILABLE',
+      );
+      return tx.schedule.findUniqueOrThrow({
+        where: { id },
+        select: scheduleSelect,
+      });
+    });
   }
   update(actor: AuthPrincipal, id: string, input: UpdateScheduleDto) {
-    return databaseOperation(() =>
-      this.database.client.$transaction(async (tx) => {
-        const slot = await this.lockOwned(tx, actor, id);
-        const start =
-          input.startTime === undefined
-            ? slot.startTime
-            : new Date(input.startTime);
-        const end =
-          input.endTime === undefined ? slot.endTime : new Date(input.endTime);
-        const changesTime =
-          start.getTime() !== slot.startTime.getTime() ||
-          end.getTime() !== slot.endTime.getTime();
-        const status = input.status ?? slot.status;
-        await this.guardHistory(
-          tx,
-          id,
-          changesTime,
-          false,
-          status === 'UNAVAILABLE',
-        );
-        if (slot.status === 'BOOKED' && status !== 'BOOKED')
-          throw new ConflictException({
-            code: 'SLOT_UNAVAILABLE',
-            message:
-              'Booked schedule status is controlled by appointment lifecycle',
-          });
-        if (slot.startTime.getTime() <= Date.now())
-          throw new ConflictException({
-            code: 'APPOINTMENT_TIME_RESTRICTION',
-            message: 'Schedule has already started',
-          });
-        futureSlot(start, end);
-        await this.write(tx, 'UPDATE', id, slot.doctorId, start, end, status);
-        return tx.schedule.findUniqueOrThrow({
-          where: { id },
-          select: scheduleSelect,
+    return databaseTransaction(this.database.client, async (tx) => {
+      const slot = await this.lockOwned(tx, actor, id);
+      const start =
+        input.startTime === undefined
+          ? slot.startTime
+          : new Date(input.startTime);
+      const end =
+        input.endTime === undefined ? slot.endTime : new Date(input.endTime);
+      const changesTime =
+        start.getTime() !== slot.startTime.getTime() ||
+        end.getTime() !== slot.endTime.getTime();
+      const status = input.status ?? slot.status;
+      await this.guardHistory(
+        tx,
+        id,
+        changesTime,
+        false,
+        status === 'UNAVAILABLE',
+      );
+      if (slot.status === 'BOOKED' && status !== 'BOOKED')
+        throw new ConflictException({
+          code: 'SLOT_UNAVAILABLE',
+          message:
+            'Booked schedule status is controlled by appointment lifecycle',
         });
-      }),
-    );
+      if (slot.startTime.getTime() <= Date.now())
+        throw new ConflictException({
+          code: 'APPOINTMENT_TIME_RESTRICTION',
+          message: 'Schedule has already started',
+        });
+      futureSlot(start, end);
+      await this.write(tx, 'UPDATE', id, slot.doctorId, start, end, status);
+      return tx.schedule.findUniqueOrThrow({
+        where: { id },
+        select: scheduleSelect,
+      });
+    });
   }
   remove(actor: AuthPrincipal, id: string) {
-    return databaseOperation(() =>
-      this.database.client.$transaction(async (tx) => {
-        const slot = await this.lockOwned(tx, actor, id);
-        await this.guardHistory(tx, id, true, true, false);
-        futureSlot(slot.startTime, slot.endTime);
-        await this.write(
-          tx,
-          'DELETE',
-          id,
-          slot.doctorId,
-          slot.startTime,
-          slot.endTime,
-          slot.status,
-        );
-      }),
-    );
+    return databaseTransaction(this.database.client, async (tx) => {
+      const slot = await this.lockOwned(tx, actor, id);
+      await this.guardHistory(tx, id, true, true, false);
+      futureSlot(slot.startTime, slot.endTime);
+      await this.write(
+        tx,
+        'DELETE',
+        id,
+        slot.doctorId,
+        slot.startTime,
+        slot.endTime,
+        slot.status,
+      );
+    });
   }
   private async lockOwned(
     tx: Prisma.TransactionClient,

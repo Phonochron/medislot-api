@@ -2,7 +2,7 @@
 
 Backend portfolio untuk doctor directory, schedule, appointment booking, cancellation, dan reschedule. Target stack: NestJS, TypeScript, Prisma, PostgreSQL, Redis, Jest, dan Docker.
 
-Status saat ini: tahap 1–5 tersedia: Foundation, database, Authentication, Core Domain, serta booking dan cancellation. Appointment creation, private retrieval, cancellation idempotent, slot occupancy, dan audit disimpan secara atomik dengan PostgreSQL constraints/row locks. Reschedule dan terminal attendance endpoints dilanjutkan pada tahap 6. Folder kosong untuk tahap berikutnya menggunakan `.gitkeep`.
+Status saat ini: tahap 1–6 tersedia: Foundation, database, Authentication, Core Domain, booking/cancellation, reschedule, dan terminal attendance. Appointment mutations, slot occupancy, snapshot, dan audit disimpan secara atomik dengan PostgreSQL constraints/row locks serta bounded transient retry. Tahap berikutnya melengkapi caching dan verifikasi MVP. Folder kosong untuk tahap berikutnya menggunakan `.gitkeep`.
 
 ## Menjalankan Foundation
 
@@ -109,6 +109,14 @@ Kontrak lengkap: [Core Domain API](docs/api/core-domain.md), [ADR schedule write
 POST `/appointments` untuk patient sendiri atau admin atas nama patient; GET `/appointments/me` untuk patient/doctor sendiri, GET `/appointments` khusus admin, dan GET `/appointments/:id` bagi pemilik/doctor terkait/admin. PATCH `/appointments/:id/cancellation` memerlukan reason 1–500 karakter sebelum startTime. Cancellation ulang tidak menambah audit dan tidak melepaskan slot yang sudah dibooking kembali. Private reason hanya tersedia bagi pihak berwenang.
 
 Kontrak/payload: [Appointment API](docs/api/appointments.md). Lock, database clock, structured constraint mapping, dan audit transaction: [ADR 0005](docs/decisions/0005-booking-cancellation.md). Bukti 20 concurrent clients dan rollback: [laporan tahap 5](docs/testing/BOOKING_CANCELLATION_VERIFICATION.md). [Reconciliation SQL](docs/operations/appointment-reconciliation.sql) mendeteksi occupancy drift tanpa automatic repair. Jalankan migration kelima sebelum build/restart; readiness memeriksa fungsi `create_appointment`. Tidak ada dependency baru.
+
+## Reschedule dan lifecycle
+
+PATCH `/appointments/:id/reschedule` menerima scheduleId target untuk patient pemilik/admin; doctor tidak dapat reschedule. Target harus doctor sama, AVAILABLE, mendatang, dan tidak overlap dengan appointment lain milik patient yang sama. Appointment asal juga harus belum dimulai. Snapshot berubah melalui trigger, old slot dilepas, target BOOKED, dan audit RESCHEDULED commit bersama. Konflik target mempertahankan booking lama. Same-slot request adalah no-op dengan validasi state/cutoff/participants tetap berlaku.
+
+PATCH `/appointments/:id/status` menerima COMPLETED atau NO_SHOW dari doctor terkait/admin pada/setelah endTime. Terminal repeat yang sama tidak menambah audit; transisi ke terminal berbeda ditolak. Slot historis tetap BOOKED. Appointment/schedule transactions memakai maksimal tiga attempts untuk deadlock/serialization; business conflict tidak diretry dan exhaustion menghasilkan 503 TRANSACTION_RETRY_EXHAUSTED.
+
+Lihat [ADR 0006](docs/decisions/0006-appointment-lifecycle.md) dan [laporan tahap 6](docs/testing/APPOINTMENT_LIFECYCLE_VERIFICATION.md). Terapkan migration keenam sebelum build/restart; readiness memeriksa `reschedule_appointment`. Helpers lock, clock, audit, dan retry dipakai bersama agar mutation paths konsisten; tidak ada dependency baru.
 
 Logs menggunakan JSON ConsoleLogger, requestId yang dibuat server, method, status, dan duration. URL/query/body/headers serta error messages tak terkontrol tidak dicatat. PostgreSQL probe error tidak membocorkan connection string. Cache-Control default no-store menjaga private responses; cache-aside Redis baru dikerjakan pada tahap 7.
 
