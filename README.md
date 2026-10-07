@@ -2,7 +2,7 @@
 
 Backend portfolio untuk doctor directory, schedule, appointment booking, cancellation, dan reschedule. Target stack: NestJS, TypeScript, Prisma, PostgreSQL, Redis, Jest, dan Docker.
 
-Status saat ini: tahap 1–6 tersedia: Foundation, database, Authentication, Core Domain, booking/cancellation, reschedule, dan terminal attendance. Appointment mutations, slot occupancy, snapshot, dan audit disimpan secara atomik dengan PostgreSQL constraints/row locks serta bounded transient retry. Tahap berikutnya melengkapi caching dan verifikasi MVP. Folder kosong untuk tahap berikutnya menggunakan `.gitkeep`.
+Status saat ini: tahap 1 sampai 7 tersedia: Foundation, database, Authentication, Core Domain, booking/cancellation, reschedule, dan terminal attendance. Appointment mutations, slot occupancy, snapshot, dan audit disimpan secara atomik dengan PostgreSQL constraints/row locks serta bounded transient retry. Cache metadata publik dan fallback dependency sudah tersedia; tahap berikutnya melengkapi verifikasi MVP. Folder kosong untuk tahap berikutnya menggunakan `.gitkeep`.
 
 ## Menjalankan Foundation
 
@@ -118,7 +118,7 @@ PATCH `/appointments/:id/status` menerima COMPLETED atau NO_SHOW dari doctor ter
 
 Lihat [ADR 0006](docs/decisions/0006-appointment-lifecycle.md) dan [laporan tahap 6](docs/testing/APPOINTMENT_LIFECYCLE_VERIFICATION.md). Terapkan migration keenam sebelum build/restart; readiness memeriksa `reschedule_appointment`. Helpers lock, clock, audit, dan retry dipakai bersama agar mutation paths konsisten; tidak ada dependency baru.
 
-Logs menggunakan JSON ConsoleLogger, requestId yang dibuat server, method, status, dan duration. URL/query/body/headers serta error messages tak terkontrol tidak dicatat. PostgreSQL probe error tidak membocorkan connection string. Cache-Control default no-store menjaga private responses; cache-aside Redis baru dikerjakan pada tahap 7.
+Logs menggunakan JSON ConsoleLogger, requestId yang dibuat server, method, status, dan duration. URL/query/body/headers serta error messages tak terkontrol tidak dicatat. PostgreSQL probe error tidak membocorkan connection string. Cache-Control default no-store menjaga private responses; cache-aside Redis tahap 7 hanya menyimpan metadata publik. Detail TTL, invalidation, timeout, dan batas staleness ada di [ADR Cache](docs/decisions/0007-metadata-cache.md); hasil aktual dan batas validasi Redis lokal ada di [Cache Verification](docs/testing/CACHE_RELIABILITY_VERIFICATION.md). HTTP logs juga menyimpan event dan route template.
 
 Hasil terbaru tersedia di [Database verification](docs/testing/DATABASE_VERIFICATION.md). [Foundation verification](docs/testing/FOUNDATION_VERIFICATION.md) merupakan snapshot tahap 1. Blueprint berikut menunjukkan penempatan project; database models tersedia, sementara feature controllers/services domain masih menunggu tahap selanjutnya.
 

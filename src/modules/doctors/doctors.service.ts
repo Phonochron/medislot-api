@@ -1,3 +1,12 @@
+import { MetadataCacheService } from '../../infrastructure/cache/metadata-cache.service';
+import {
+  doctorCacheKey,
+  directoryCacheKey,
+} from '../../infrastructure/cache/metadata-cache.policy';
+import {
+  decodeDoctor,
+  decodeDirectory,
+} from '../../infrastructure/cache/metadata-codecs';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { DatabaseService } from '../../infrastructure/database/database.service';
@@ -18,6 +27,7 @@ export class DoctorsService {
   constructor(
     private readonly database: DatabaseService,
     private readonly passwords: PasswordService,
+    private readonly cache: MetadataCacheService,
   ) {}
   async list(query: DoctorDirectoryQueryDto) {
     const range = dateRange(query.availableFrom, query.availableTo, true);
@@ -41,32 +51,59 @@ export class DoctorsService {
           }
         : undefined,
     };
-    const [rows, total] = await databaseOperation(() =>
-      this.database.client.$transaction(
-        [
-          this.database.client.doctor.findMany({
-            where,
-            select: publicDoctorSelect,
-            orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-            skip: (query.page - 1) * query.limit,
-            take: query.limit,
-          }),
-          this.database.client.doctor.count({ where }),
-        ],
-        { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
-      ),
-    );
-    return new PaginatedResult(rows, paginationMeta(query, total));
+    const load = async () => {
+      const [rows, total] = await databaseOperation(() =>
+        this.database.client.$transaction(
+          [
+            this.database.client.doctor.findMany({
+              where,
+              select: publicDoctorSelect,
+              orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+              skip: (query.page - 1) * query.limit,
+              take: query.limit,
+            }),
+            this.database.client.doctor.count({ where }),
+          ],
+          { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+        ),
+      );
+      return new PaginatedResult(rows, paginationMeta(query, total));
+    };
+    const key = directoryCacheKey(query);
+    return key
+      ? this.cache.remember(
+          {
+            key,
+            ttl: 60,
+            decode: decodeDirectory,
+            cacheable: (result) => result.meta.total > 0,
+          },
+          load,
+        )
+      : load();
   }
   async publicDetail(id: string) {
-    const doctor = await databaseOperation(() =>
+    // Active visibility is checked on every request, even for cached metadata.
+    const active = await databaseOperation(() =>
       this.database.client.doctor.findFirst({
         where: { id, user: { isActive: true } },
-        select: publicDoctorSelect,
+        select: { id: true },
       }),
     );
-    if (!doctor) throw new NotFoundException();
-    return doctor;
+    if (!active) throw new NotFoundException();
+    return this.cache.remember(
+      { key: doctorCacheKey(id), ttl: 300, decode: decodeDoctor },
+      async () => {
+        const doctor = await databaseOperation(() =>
+          this.database.client.doctor.findFirst({
+            where: { id, user: { isActive: true } },
+            select: publicDoctorSelect,
+          }),
+        );
+        if (!doctor) throw new NotFoundException();
+        return doctor;
+      },
+    );
   }
   async own(userId: string) {
     const doctor = await databaseOperation(() =>
@@ -101,8 +138,11 @@ export class DoctorsService {
     const own = await this.own(userId);
     return this.update(own.id, input);
   }
-  update(id: string, input: AdminUpdateDoctorDto | UpdateDoctorProfileDto) {
-    return databaseOperation(() =>
+  async update(
+    id: string,
+    input: AdminUpdateDoctorDto | UpdateDoctorProfileDto,
+  ) {
+    const result = await databaseOperation(() =>
       this.database.client.$transaction(async (tx) => {
         if ('specialityId' in input && input.specialityId)
           await this.lockSpeciality(tx, input.specialityId);
@@ -113,6 +153,8 @@ export class DoctorsService {
         });
       }),
     );
+    await this.cache.invalidate(doctorCacheKey(id));
+    return result;
   }
   private async lockSpeciality(tx: Prisma.TransactionClient, id: string) {
     const rows = await tx.$queryRaw<

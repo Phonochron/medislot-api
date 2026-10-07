@@ -36,6 +36,10 @@ export function configureApplication(app: NestExpressApplication): void {
     const started = performance.now();
     res.on('finish', () =>
       logger.completed({
+        event: 'http_request_completed',
+        // Express route template contains no concrete IDs or query parameters.
+        route:
+          typeof req.route?.path === 'string' ? req.route.path : 'unmatched',
         requestId: req.requestId,
         method: req.method,
         statusCode: res.statusCode,

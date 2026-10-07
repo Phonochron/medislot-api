@@ -6,6 +6,8 @@ export class HttpLogger {
 
   completed(event: {
     requestId: string;
+    event: 'http_request_completed';
+    route: string;
     method: string;
     statusCode: number;
     durationMs: number;

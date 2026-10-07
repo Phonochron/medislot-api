@@ -1,3 +1,6 @@
+import { MetadataCacheService } from '../../infrastructure/cache/metadata-cache.service';
+import { specialityCacheKey } from '../../infrastructure/cache/metadata-cache.policy';
+import { decodeSpecialities } from '../../infrastructure/cache/metadata-codecs';
 import {
   ConflictException,
   Injectable,
@@ -14,8 +17,32 @@ import { PaginatedResult } from '../../common/http/paginated-result';
 import { CreateSpecialityDto, UpdateSpecialityDto } from './specialities.dto';
 @Injectable()
 export class SpecialitiesService {
-  constructor(private readonly database: DatabaseService) {}
+  constructor(
+    private readonly database: DatabaseService,
+    private readonly cache: MetadataCacheService,
+  ) {}
   async list(query: PaginationDto) {
+    const all = await this.cache.remember(
+      {
+        key: specialityCacheKey,
+        ttl: 1800,
+        decode: decodeSpecialities,
+        cacheable: (rows) => rows.length <= 1000,
+      },
+      () =>
+        databaseOperation(() =>
+          this.database.client.speciality.findMany({
+            orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+            take: 1001,
+          }),
+        ),
+    );
+    if (all.length <= 1000)
+      return new PaginatedResult(
+        all.slice((query.page - 1) * query.limit, query.page * query.limit),
+        paginationMeta(query, all.length),
+      );
+    // Large catalogues bypass caching and preserve database pagination.
     const [rows, total] = await databaseOperation(() =>
       this.database.client.$transaction(
         [
@@ -31,18 +58,22 @@ export class SpecialitiesService {
     );
     return new PaginatedResult(rows, paginationMeta(query, total));
   }
-  create(input: CreateSpecialityDto) {
-    return databaseOperation(() =>
+  async create(input: CreateSpecialityDto) {
+    const result = await databaseOperation(() =>
       this.database.client.speciality.create({ data: input }),
     );
+    await this.cache.invalidate(specialityCacheKey);
+    return result;
   }
-  update(id: string, input: UpdateSpecialityDto) {
-    return databaseOperation(() =>
+  async update(id: string, input: UpdateSpecialityDto) {
+    const result = await databaseOperation(() =>
       this.database.client.speciality.update({ where: { id }, data: input }),
     );
+    await this.cache.invalidate(specialityCacheKey);
+    return result;
   }
   async remove(id: string) {
-    return databaseOperation(() =>
+    await databaseOperation(() =>
       this.database.client.$transaction(async (tx) => {
         const exists = await tx.$queryRaw<
           { id: string }[]
@@ -56,5 +87,6 @@ export class SpecialitiesService {
         await tx.speciality.delete({ where: { id } });
       }),
     );
+    await this.cache.invalidate(specialityCacheKey);
   }
 }

@@ -1,3 +1,5 @@
+import { MetadataCacheService } from '../../infrastructure/cache/metadata-cache.service';
+import { doctorCacheKey } from '../../infrastructure/cache/metadata-cache.policy';
 import {
   BadRequestException,
   ConflictException,
@@ -44,7 +46,10 @@ function serialize(user: SafeUser) {
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly database: DatabaseService) {}
+  constructor(
+    private readonly database: DatabaseService,
+    private readonly cache: MetadataCacheService,
+  ) {}
   // Translate known persistence failures without exposing SQL or credentials.
   private async execute<T>(operation: () => Promise<T>): Promise<T> {
     return databaseOperation(operation);
@@ -132,7 +137,7 @@ export class UsersService {
         code: 'SELF_DEACTIVATION_NOT_ALLOWED',
         message: 'Cannot deactivate your own account',
       });
-    return this.execute(() =>
+    const updated = await this.execute(() =>
       this.database.client.$transaction(async (tx) => {
         const user = await tx.user.findUnique({
           where: { id },
@@ -178,5 +183,8 @@ export class UsersService {
         return serialize(result);
       }),
     );
+    if (updated.doctor)
+      await this.cache.invalidate(doctorCacheKey(updated.doctor.id));
+    return updated;
   }
 }

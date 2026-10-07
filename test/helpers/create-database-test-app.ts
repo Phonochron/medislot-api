@@ -1,8 +1,13 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { jest } from '@jest/globals';
+import { RedisService } from '../../src/infrastructure/cache/redis.service';
 
-export async function createDatabaseTestApp(secret: string) {
+export async function createDatabaseTestApp(
+  secret: string,
+  redisUrl = 'redis://127.0.0.1:0',
+  redis?: Pick<RedisService, 'get' | 'set' | 'remove' | 'available'>,
+) {
   const owner = process.env.TEST_DATABASE_URL;
   if (
     !owner ||
@@ -17,7 +22,7 @@ export async function createDatabaseTestApp(secret: string) {
     DATABASE_URL: runtime.toString(),
     JWT_SECRET: secret,
     JWT_EXPIRES_IN: '15m',
-    REDIS_URL: 'redis://127.0.0.1:6379',
+    REDIS_URL: redisUrl,
     CORS_ORIGINS: 'http://localhost:3001',
     LOG_LEVEL: 'error',
   });
@@ -29,9 +34,11 @@ export async function createDatabaseTestApp(secret: string) {
   const { configureApplication } = jest.requireActual<
     typeof import('../../src/config/configure-application')
   >('../../src/config/configure-application');
-  const module = await Test.createTestingModule({
+  const builder = Test.createTestingModule({
     imports: [AppModule],
-  }).compile();
+  });
+  if (redis) builder.overrideProvider(RedisService).useValue(redis);
+  const module = await builder.compile();
   const app = module.createNestApplication<NestExpressApplication>({
     bodyParser: false,
   });
