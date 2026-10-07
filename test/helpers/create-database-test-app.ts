@@ -44,5 +44,8 @@ export async function createDatabaseTestApp(
   });
   configureApplication(app);
   await app.init();
+  // Keep one listener for the suite. Supertest otherwise starts and closes
+  // the shared server per request, which can reset other concurrent requests.
+  await app.listen(0, '127.0.0.1');
   return app;
 }
