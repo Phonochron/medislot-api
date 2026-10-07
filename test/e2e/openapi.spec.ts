@@ -17,9 +17,27 @@ describe('OpenAPI HTTP documentation', () => {
   });
   it('serves Swagger UI and assets locally without credentials', async () => {
     await request(app.getHttpServer()).get('/api/docs/').expect(200);
-    await request(app.getHttpServer())
-      .get('/api/docs/swagger-ui-bundle.js')
-      .expect(200);
+    for (const prefix of ['/api/docs', '/api/docs/docs']) {
+      for (const [name, contentType, marker] of [
+        ['swagger-ui-bundle.js', /javascript/, 'SwaggerUIBundle'],
+        [
+          'swagger-ui-standalone-preset.js',
+          /javascript/,
+          'SwaggerUIStandalonePreset',
+        ],
+        ['swagger-ui.css', /text\/css/, '.swagger-ui'],
+      ] as const) {
+        const asset = await request(app.getHttpServer())
+          .get(`${prefix}/${name}`)
+          .expect('Content-Type', contentType)
+          .expect(200);
+        expect(asset.text).toContain(marker);
+      }
+      await request(app.getHttpServer())
+        .get(`${prefix}/favicon-32x32.png`)
+        .expect('Content-Type', /image\/png/)
+        .expect(200);
+    }
     const init = await request(app.getHttpServer())
       .get('/api/docs/swagger-ui-init.js')
       .expect(200);

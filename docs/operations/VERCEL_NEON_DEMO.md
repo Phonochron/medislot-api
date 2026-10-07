@@ -11,6 +11,13 @@ authentication implementation or frontend is required.
   resource. Hobby is for personal non-commercial projects and has usage caps.
 - Use Node.js 24.x. `vercel.json` generates Prisma Client before building and
   selects Singapore (`sin1`), near the existing Neon database.
+- Install with `npm ci --include=dev` so Nest CLI and TypeScript are available
+  during the build even when `NODE_ENV=production` is configured.
+- `src/config/swagger-ui-assets.ts` explicitly reads and serves Swagger browser
+  assets from the installed package so serverless file tracing retains them.
+  Missing assets produce a blank Swagger UI even when documentation HTML and
+  OpenAPI JSON return 200. The native NestJS preset rejects `functions.includeFiles`
+  overrides in this deployment; no separate function wrapper is required.
 - Migrations and role provisioning have already run separately against Neon.
   Never run privileged migrations from a function or during Vercel builds.
 - Upload only the restricted runtime database URL, with `connection_limit=3`.
@@ -75,7 +82,7 @@ $env:DEMO_TIMEOUT_MS = '90000'
 npm run demo:verify:deployed
 ```
 
-This performs seven read-only HTTP checks, including PostgreSQL readiness,
+This performs eleven read-only HTTP checks, including Swagger JavaScript/CSS assets, PostgreSQL readiness,
 Swagger/OpenAPI release metadata and private-route rejection. It requires the
 actual API response; a Vercel authentication/protection page is not a pass.
 Do not claim a public demo until these checks succeed without bypass credentials.

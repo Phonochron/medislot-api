@@ -1,4 +1,4 @@
-﻿# MediSlot Healthcare Appointment Backend API
+# MediSlot Healthcare Appointment Backend API
 
 Backend portfolio untuk doctor directory, schedules, booking, reschedule, cancellation, dan attendance lifecycle. Stack: NestJS, TypeScript, Prisma, PostgreSQL, Redis, Jest, Docker, serta optional RabbitMQ notification workers.
 
@@ -10,7 +10,7 @@ Implementasi tahap 1–9 tersedia. PostgreSQL menjaga booking/audit/outbox secar
 
 Mulai dari [demo backend](docs/demo/BACKEND_DEMO.md), [laporan finalisasi](docs/testing/FINALIZATION_VERIFICATION.md), atau [arsitektur](docs/architecture/system.md). Commit di atas mencakup finalisasi/demo dan perbaikan workflow/test; persiapan deployment berikutnya memiliki verifikasi lokal tersendiri dan masih menunggu CI baru.
 
-Target demo online: [Vercel Hobby + Neon Free](docs/operations/VERCEL_NEON_DEMO.md). Database Neon `medislot-demo` sudah memiliki migrasi, role runtime terbatas, dan data sintetis. Deployment API masih menunggu akses workspace Vercel; URL publik belum tersedia. Redis memakai fallback PostgreSQL dan notification workers belum dideploy. [Konfigurasi Render sebelumnya](docs/operations/RENDER_NEON_DEMO.md) tetap tersedia, tetapi pembuatan service Free ditolak karena akun meminta payment info.
+Demo online: [Swagger](https://medislot-api-demo.vercel.app/api/docs) dan [health](https://medislot-api-demo.vercel.app/api/v1/health/live), menggunakan [Vercel Hobby + Neon Free](docs/operations/VERCEL_NEON_DEMO.md). Database Neon `medislot-demo` memiliki migrasi, role runtime terbatas, dan data sintetis. Verifikasi cloud lulus **11 pemeriksaan endpoint publik**, rendering Swagger di browser, dan **21 langkah authenticated**; lihat [bukti deployment](docs/testing/CLOUD_DEMO_VERIFICATION.md). Redis memakai fallback PostgreSQL dan notification workers belum dideploy. [Konfigurasi Render sebelumnya](docs/operations/RENDER_NEON_DEMO.md) tetap tersedia, tetapi pembuatan service Free ditolak karena akun meminta payment info.
 
 ## Quick start dengan Docker
 

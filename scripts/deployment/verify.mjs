@@ -30,6 +30,15 @@ export async function verifyDeployment(
   if (requireRedis) assert.equal(redis, 'up');
   assert.equal(ready.data.status, redis === 'up' ? 'ok' : 'degraded');
   assert.match(await get('/api/docs', 200, false), /swagger-ui/i);
+  // HTML alone can pass while serverless packaging omits the UI assets.
+  for (const [file, marker] of [
+    ['swagger-ui.css', /\.swagger-ui/],
+    ['swagger-ui-bundle.js', /SwaggerUIBundle/],
+    ['swagger-ui-standalone-preset.js', /SwaggerUIStandalonePreset/],
+    ['swagger-ui-init.js', /SwaggerUIBundle/],
+  ]) {
+    assert.match(await get(`/api/docs/${file}`, 200, false), marker);
+  }
   const spec = await get('/api/docs-json');
   assert.equal(spec.info.version, version);
   assert.ok(spec.paths['/api/v1/appointments']?.post);

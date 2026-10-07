@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { responseSchemas } from '../common/openapi/response-schemas';
+import { configureSwaggerAssets } from './swagger-ui-assets';
 
 export function configureOpenApi(app: INestApplication): void {
   const config = new DocumentBuilder()
@@ -47,6 +48,7 @@ export function configureOpenApi(app: INestApplication): void {
       }
     }
   }
+  configureSwaggerAssets(app);
   SwaggerModule.setup('api/docs', app, document, {
     raw: ['json'],
     jsonDocumentUrl: 'api/docs-json',

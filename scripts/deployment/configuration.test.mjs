@@ -113,6 +113,7 @@ function fakeDeployment({
   redis = 'up',
   version = '1.0.0',
   privateStatus = 401,
+  assetStatus = 200,
 } = {}) {
   return async (url, options) => {
     assert.equal(options.redirect, 'error');
@@ -140,22 +141,38 @@ function fakeDeployment({
       status = privateStatus;
       body = { success: false, message: 'synthetic-private-body' };
     }
+    if (/\/api\/docs\/swagger-ui/.test(path)) status = assetStatus;
     return {
       status,
       json: async () => body,
-      text: async () => '<div id="swagger-ui"></div>',
+      text: async () =>
+        path.endsWith('.css')
+          ? '.swagger-ui {}'
+          : path.endsWith('.js')
+            ? 'SwaggerUIBundle SwaggerUIStandalonePreset'
+            : '<div id="swagger-ui"></div>',
     };
   };
 }
-test('verification records only seven GET checks without raw response bodies', async () => {
+test('verification checks Swagger assets and records only GET checks without raw response bodies', async () => {
   const report = await verifyDeployment(
     'https://demo.example.com',
     '1.0.0',
     fakeDeployment(),
   );
-  assert.equal(report.steps.length, 7);
+  assert.equal(report.steps.length, 11);
   assert.ok(report.steps.every(({ method }) => method === 'GET'));
   assert.ok(!JSON.stringify(report).includes('synthetic-private-body'));
+});
+test('verification rejects missing Swagger assets even when the HTML is available', async () => {
+  await assert.rejects(
+    verifyDeployment(
+      'https://demo.example.com',
+      '1.0.0',
+      fakeDeployment({ assetStatus: 404 }),
+    ),
+    /Unexpected HTTP status/,
+  );
 });
 test('verification fails on degraded dependencies, stale version and exposed private route', async () => {
   for (const settings of [
