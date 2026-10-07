@@ -30,7 +30,10 @@
     "test:notifications": "npm --prefix services/notification-service test",
     "demo:backend": "node scripts/demo-backend.mjs",
     "test:demo": "node --test scripts/demo/*.test.mjs",
-    "release:check": "node scripts/verify-release.mjs"
+    "release:check": "node scripts/verify-release.mjs",
+    "demo:setup:hosted": "node scripts/prepare-hosted-demo.mjs",
+    "demo:verify:deployed": "node scripts/verify-deployment.mjs",
+    "test:deployment": "node --test scripts/deployment/*.test.mjs"
   },
   "dependencies": {
     "@nestjs/common": "11.2.7",

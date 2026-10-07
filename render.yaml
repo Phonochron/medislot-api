@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+services:
+  - type: web
+    name: medislot-api-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    repo: https://github.com/Phonochron/medislot-api
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: '10000'
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        value: redis://127.0.0.1:0
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 15m
+      - key: CORS_ORIGINS
+        value: https://example.invalid
+      - key: LOG_LEVEL
+        value: info

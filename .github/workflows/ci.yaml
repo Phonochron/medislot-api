@@ -62,6 +62,7 @@ jobs:
       - run: npm run release:check
       - run: npm run test:bench
       - run: npm run test:demo
+      - run: npm run test:deployment
       - run: npm run test:notifications
       - run: npm run test:mvp
       - run: npm run build
@@ -88,6 +89,9 @@ jobs:
       - run: node scripts/setup-env.mjs
       - run: docker compose --project-name medislot-ci up --build --wait --wait-timeout 240
       - run: node scripts/verify-compose.mjs
+      - run: node scripts/verify-deployment.mjs
+        env:
+          DEMO_BASE_URL: http://127.0.0.1:3000
       - name: Remove isolated runner containers and volumes
         if: always()
         run: docker compose --project-name medislot-ci down --volumes

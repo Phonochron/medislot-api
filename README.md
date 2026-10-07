@@ -6,9 +6,11 @@ Backend portfolio untuk doctor directory, schedules, booking, reschedule, cancel
 
 Implementasi tahap 1–9 tersedia. PostgreSQL menjaga booking/audit/outbox secara atomik dengan row locks, unique/exclusion constraints, dan bounded transaction retry. Notification menggunakan **demo provider**, tanpa mengirim email/SMS nyata. Payment sengaja dikeluarkan dari scope.
 
-**Bukti terbaru pada commit `270156e`:** [GitHub CI](https://github.com/Phonochron/medislot-api/actions/runs/37626636505) lulus: **196 tests MVP, 13 tests notification**, Redis/RabbitMQ integration, build, migration/seed replay, dan fresh core Docker Compose. Ini bukti dari CI; Docker Desktop lokal masih tidak dapat start. Profile notification terpisah belum memiliki end-to-end container evidence.
+**Bukti terbaru pada commit `d23d7b9`:** [GitHub CI](https://github.com/Phonochron/medislot-api/actions/runs/37646645981) lulus: **196 tests MVP**, notification integration, Redis/RabbitMQ, build, migration/seed replay, fresh core Docker Compose, serta demo **22 HTTP steps dan 3 notification receipts**. Kedua job tidak memiliki annotations. Ini bukti dari CI; Docker Desktop lokal masih tidak dapat start. Profile notification terpisah belum memiliki end-to-end container evidence.
 
-Mulai dari [demo backend](docs/demo/BACKEND_DEMO.md), [laporan finalisasi](docs/testing/FINALIZATION_VERIFICATION.md), atau [arsitektur](docs/architecture/system.md). Perubahan finalisasi/demo setelah commit di atas memiliki hasil lokal tersendiri dan belum dianggap lulus CI sampai dipush/dijalankan.
+Mulai dari [demo backend](docs/demo/BACKEND_DEMO.md), [laporan finalisasi](docs/testing/FINALIZATION_VERIFICATION.md), atau [arsitektur](docs/architecture/system.md). Commit di atas mencakup finalisasi/demo dan perbaikan workflow/test; persiapan deployment berikutnya memiliki verifikasi lokal tersendiri dan masih menunggu CI baru.
+
+Persiapan demo online: [Render Free + Neon Free](docs/operations/RENDER_NEON_DEMO.md), dengan [Blueprint](render.yaml) satu API gratis. Redis memakai fallback PostgreSQL; notification workers belum dideploy. Proyek Neon `medislot-demo` sudah dibuat; schema database dan service Render belum dideploy. URL API publik belum tersedia.
 
 ## Quick start dengan Docker
 
