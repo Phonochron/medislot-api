@@ -1,0 +1,17 @@
+.git/
+.vercel/
+.agents/
+.codex/
+.aws/
+node_modules/
+.npm-cache/
+dist/
+coverage/
+.env
+.env.*
+.demo-output/
+.local-db/
+.prd-work/
+*.docx
+*.log
+docs/testing/LOCAL_RUN.md

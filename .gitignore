@@ -11,3 +11,4 @@ coverage/
 *.docx
 .local-db/
 .demo-output/
+.vercel/

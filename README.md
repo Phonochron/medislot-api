@@ -10,7 +10,7 @@ Implementasi tahap 1–9 tersedia. PostgreSQL menjaga booking/audit/outbox secar
 
 Mulai dari [demo backend](docs/demo/BACKEND_DEMO.md), [laporan finalisasi](docs/testing/FINALIZATION_VERIFICATION.md), atau [arsitektur](docs/architecture/system.md). Commit di atas mencakup finalisasi/demo dan perbaikan workflow/test; persiapan deployment berikutnya memiliki verifikasi lokal tersendiri dan masih menunggu CI baru.
 
-Persiapan demo online: [Render Free + Neon Free](docs/operations/RENDER_NEON_DEMO.md), dengan [Blueprint](render.yaml) satu API gratis. Redis memakai fallback PostgreSQL; notification workers belum dideploy. Proyek Neon `medislot-demo` sudah dibuat; schema database dan service Render belum dideploy. URL API publik belum tersedia.
+Target demo online: [Vercel Hobby + Neon Free](docs/operations/VERCEL_NEON_DEMO.md). Database Neon `medislot-demo` sudah memiliki migrasi, role runtime terbatas, dan data sintetis. Deployment API masih menunggu akses workspace Vercel; URL publik belum tersedia. Redis memakai fallback PostgreSQL dan notification workers belum dideploy. [Konfigurasi Render sebelumnya](docs/operations/RENDER_NEON_DEMO.md) tetap tersedia, tetapi pembuatan service Free ditolak karena akun meminta payment info.
 
 ## Quick start dengan Docker
 
