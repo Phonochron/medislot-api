@@ -5,7 +5,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY prisma ./prisma
 COPY prisma.config.ts ./
-RUN npm run prisma:generate
+RUN DATABASE_URL=postgresql://build:build@127.0.0.1:5432/medislot_build npm run prisma:generate
 COPY tsconfig*.json nest-cli.json ./
 COPY src ./src
 RUN npm run build

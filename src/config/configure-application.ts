@@ -9,6 +9,7 @@ import { ContextRequest } from '../common/http/request-context';
 import { HttpExceptionFilter } from '../common/filters/http-exception.filter';
 import { ResponseInterceptor } from '../common/interceptors/response.interceptor';
 import { HttpLogger } from '../infrastructure/logging/http-logger.service';
+import { configureOpenApi } from './configure-openapi';
 
 export function configureApplication(app: NestExpressApplication): void {
   const config = app.get(ConfigService<Environment, true>);
@@ -63,5 +64,6 @@ export function configureApplication(app: NestExpressApplication): void {
   );
   app.useGlobalFilters(new HttpExceptionFilter(logger));
   app.useGlobalInterceptors(new ResponseInterceptor());
+  configureOpenApi(app);
   app.enableShutdownHooks();
 }

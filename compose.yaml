@@ -1,4 +1,18 @@
 services:
+  demo-seed:
+    profiles: ['demo']
+    build:
+      context: .
+      target: migrate
+    command: ['node', 'prisma/seeds/demo.mjs']
+    environment:
+      NODE_ENV: development
+      ALLOW_DEMO_SEED: 'true'
+      DATABASE_URL: postgresql://medislot_app:${DB_RUNTIME_PASSWORD:?Set DB_RUNTIME_PASSWORD}@postgres:5432/${POSTGRES_DB:-medislot}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: 'no'
   api:
     build:
       context: .

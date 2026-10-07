@@ -10,9 +10,9 @@
     "start": "node dist/main.js",
     "start:native": "node --env-file=.env --env-file=.env.native dist/main.js",
     "start:dev": "nest start --watch",
-    "lint": "eslint src test scripts prisma/seeds prisma.config.ts",
-    "format": "prettier --write src test scripts prisma/seeds *.json *.ts *.mjs *.cjs *.yaml .github/workflows/*.yaml",
-    "format:check": "prettier --check src test scripts prisma/seeds *.json *.ts *.mjs *.cjs *.yaml .github/workflows/*.yaml",
+    "lint": "eslint src test scripts prisma/seeds prisma.config.ts benchmarks",
+    "format": "prettier --write src test scripts prisma/seeds *.json *.ts *.mjs *.cjs *.yaml .github/workflows/*.yaml benchmarks/**/*.mjs",
+    "format:check": "prettier --check src test scripts prisma/seeds *.json *.ts *.mjs *.cjs *.yaml .github/workflows/*.yaml benchmarks/**/*.mjs",
     "typecheck": "tsc --noEmit",
     "test": "jest --runInBand",
     "test:cov": "jest --runInBand --coverage",
@@ -22,7 +22,11 @@
     "db:provision": "node scripts/provision-runtime.mjs",
     "db:seed:admin": "node prisma/seeds/admin.mjs",
     "db:seed:demo": "node prisma/seeds/demo.mjs",
-    "test:integration": "jest --config jest.integration.config.cjs --runInBand"
+    "test:integration": "jest --config jest.integration.config.cjs --runInBand",
+    "test:mvp": "jest --config jest.mvp.config.cjs --runInBand --coverage",
+    "db:verify-migrations": "node scripts/verify-migrations.mjs",
+    "benchmark:mvp": "node benchmarks/run.mjs",
+    "test:bench": "node --test benchmarks/scenarios/metrics.test.mjs"
   },
   "dependencies": {
     "@nestjs/common": "11.2.7",
@@ -30,6 +34,7 @@
     "@nestjs/core": "11.2.7",
     "@nestjs/jwt": "11.0.1",
     "@nestjs/platform-express": "11.2.7",
+    "@nestjs/swagger": "11.4.7",
     "@nestjs/throttler": "6.4.0",
     "@prisma/client": "6.19.3",
     "bcryptjs": "3.0.2",
@@ -61,5 +66,10 @@
     "ts-jest": "29.4.5",
     "typescript": "5.9.3",
     "typescript-eslint": "8.46.4"
+  },
+  "overrides": {
+    "@nestjs/swagger": {
+      "js-yaml": "5.4.2"
+    }
   }
 }

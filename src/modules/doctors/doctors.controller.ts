@@ -1,3 +1,5 @@
+import { ApiTags } from '@nestjs/swagger';
+import { ApiEndpoint } from '../../common/openapi/api-endpoint';
 import {
   Body,
   Controller,
@@ -21,28 +23,65 @@ import {
   DoctorDirectoryQueryDto,
   UpdateDoctorProfileDto,
 } from './doctors.dto';
+@ApiTags('doctors')
 @Controller('doctors')
 export class DoctorsController {
   constructor(private readonly doctors: DoctorsService) {}
-  @Roles('DOCTOR') @Get('me') me(@CurrentUser() user: AuthPrincipal) {
+  @ApiEndpoint('Read own doctor profile', 'DoctorPrivate', {
+    status: 200,
+    paginated: false,
+  })
+  @Roles('DOCTOR')
+  @Get('me')
+  me(@CurrentUser() user: AuthPrincipal) {
     return this.doctors.own(user.id);
   }
-  @Roles('DOCTOR') @Patch('me') updateMe(
+  @ApiEndpoint('Update own doctor profile', 'DoctorPrivate', {
+    status: 200,
+    paginated: false,
+  })
+  @Roles('DOCTOR')
+  @Patch('me')
+  updateMe(
     @CurrentUser() user: AuthPrincipal,
     @Body() input: UpdateDoctorProfileDto,
   ) {
     return this.doctors.updateOwn(user.id, input);
   }
-  @Public() @Get() list(@Query() query: DoctorDirectoryQueryDto) {
+  @ApiEndpoint('Search active doctors', 'DoctorPublic', {
+    status: 200,
+    paginated: true,
+  })
+  @Public()
+  @Get()
+  list(@Query() query: DoctorDirectoryQueryDto) {
     return this.doctors.list(query);
   }
-  @Public() @Get(':id') detail(@Param('id', ParseUUIDPipe) id: string) {
+  @ApiEndpoint('Read active doctor public metadata', 'DoctorPublic', {
+    status: 200,
+    paginated: false,
+  })
+  @Public()
+  @Get(':id')
+  detail(@Param('id', ParseUUIDPipe) id: string) {
     return this.doctors.publicDetail(id);
   }
-  @Roles('ADMIN') @Post() create(@Body() input: CreateDoctorDto) {
+  @ApiEndpoint('Provision doctor (admin)', 'DoctorPrivate', {
+    status: 201,
+    paginated: false,
+  })
+  @Roles('ADMIN')
+  @Post()
+  create(@Body() input: CreateDoctorDto) {
     return this.doctors.create(input);
   }
-  @Roles('ADMIN') @Patch(':id') update(
+  @ApiEndpoint('Update doctor (admin)', 'DoctorPrivate', {
+    status: 200,
+    paginated: false,
+  })
+  @Roles('ADMIN')
+  @Patch(':id')
+  update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() input: AdminUpdateDoctorDto,
   ) {

@@ -1,0 +1,105 @@
+{
+  "date": "2026-10-07T10:10:10.662Z",
+  "profile": "reference",
+  "dataset": {
+    "doctors": 100,
+    "slots": 3000,
+    "appointmentHistory": 1000
+  },
+  "clients": 20,
+  "warmupSeconds": 30,
+  "measurementSeconds": 120,
+  "hardware": {
+    "os": "win32",
+    "release": "10.0.26200",
+    "cpu": "AMD Ryzen 7 7435HS                             ",
+    "logicalCpus": 16,
+    "totalMemoryGiB": 11.692108154296875
+  },
+  "runtime": {
+    "node": "v26.1.0",
+    "postgres": "17.4",
+    "dependencies": {
+      "@nestjs/common": "11.2.7",
+      "@nestjs/config": "4.0.4",
+      "@nestjs/core": "11.2.7",
+      "@nestjs/jwt": "11.0.1",
+      "@nestjs/platform-express": "11.2.7",
+      "@nestjs/swagger": "11.4.7",
+      "@nestjs/throttler": "6.4.0",
+      "@prisma/client": "6.19.3",
+      "bcryptjs": "3.0.2",
+      "class-transformer": "0.5.1",
+      "class-validator": "0.14.2",
+      "dotenv": "16.4.7",
+      "helmet": "8.1.0",
+      "ioredis": "5.8.1",
+      "reflect-metadata": "0.2.2",
+      "rxjs": "7.8.2"
+    }
+  },
+  "database": "medislot_benchmark_102c781bd1f64534b343d8a1076cc640_test",
+  "rateLimiter": "disabled only in benchmark test application",
+  "cache": "Redis unavailable; PostgreSQL fallback; no warm Redis claim",
+  "scenarios": [
+    {
+      "name": "doctor-directory",
+      "targetP95Ms": 300,
+      "requests": 56639,
+      "throughputPerSecond": 471.93158623625186,
+      "errorRate": 0,
+      "statuses": {
+        "200": 56639
+      },
+      "p50Ms": 40.58850000001257,
+      "p95Ms": 54.82459999999264,
+      "p99Ms": 65.54060000000754,
+      "maxMs": 176.94809999999416,
+      "targetMet": true
+    },
+    {
+      "name": "doctor-schedules",
+      "targetP95Ms": 300,
+      "requests": 47554,
+      "throughputPerSecond": 396.1942804147625,
+      "errorRate": 0,
+      "statuses": {
+        "200": 47554
+      },
+      "p50Ms": 49.45309999998426,
+      "p95Ms": 58.92269999999553,
+      "p99Ms": 68.35409999999683,
+      "maxMs": 233.1260000000475,
+      "targetMet": true
+    },
+    {
+      "name": "appointment-booking",
+      "targetP95Ms": 500,
+      "requests": 9188,
+      "throughputPerSecond": 76.49320036598348,
+      "errorRate": 0,
+      "statuses": {
+        "201": 9188
+      },
+      "p50Ms": 135.0124000000069,
+      "p95Ms": 171.3397999999579,
+      "p99Ms": 189.2038000000175,
+      "maxMs": 395.9861999999848,
+      "targetMet": true
+    }
+  ],
+  "cleanupErrors": 0,
+  "finalAppointmentCount": 12486,
+  "notes": [
+    "Booking cycles through disjoint slots per worker; successful booking is cancelled before next request. Cancellation adds database work but its latency is excluded from booking samples.",
+    "History grows during warmup/measurement; reference dataset counts describe initial state.",
+    "Warmup warms connections/database; disk cache was not forcibly cleared.",
+    "No production SLA or throughput saturation claim; benchmark API and load generator share one process."
+  ],
+  "bcrypt12SingleHashMs": 507.1781000000192,
+  "consistency": {
+    "confirmed_appointments": 0,
+    "future_booked_slots": 0,
+    "duplicate_active_slots": 0
+  }
+}

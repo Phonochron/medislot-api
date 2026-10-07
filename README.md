@@ -2,7 +2,7 @@
 
 Backend portfolio untuk doctor directory, schedule, appointment booking, cancellation, dan reschedule. Target stack: NestJS, TypeScript, Prisma, PostgreSQL, Redis, Jest, dan Docker.
 
-Status saat ini: tahap 1 sampai 7 tersedia: Foundation, database, Authentication, Core Domain, booking/cancellation, reschedule, dan terminal attendance. Appointment mutations, slot occupancy, snapshot, dan audit disimpan secara atomik dengan PostgreSQL constraints/row locks serta bounded transient retry. Cache metadata publik dan fallback dependency sudah tersedia; tahap berikutnya melengkapi verifikasi MVP. Folder kosong untuk tahap berikutnya menggunakan `.gitkeep`.
+Status saat ini: tahap 1 sampai 8 mempunyai implementasi: Foundation, database, Authentication, Core Domain, booking/cancellation, reschedule, dan terminal attendance. Appointment mutations, slot occupancy, snapshot, dan audit disimpan secara atomik dengan PostgreSQL constraints/row locks serta bounded transient retry. Swagger dan verification tooling tersedia; full acceptance MVP masih menunggu verifikasi Redis asli dan fresh Docker stack. Lihat [MVP verification](docs/testing/MVP_VERIFICATION.md). Folder kosong untuk tahap berikutnya menggunakan `.gitkeep`.
 
 ## Menjalankan Foundation
 
@@ -62,7 +62,7 @@ Admin bootstrap bersifat manual: set BOOTSTRAP_ADMIN_EMAIL dan BOOTSTRAP_ADMIN_P
 
 Demo seed hanya untuk synthetic data: NODE_ENV bukan production dan ALLOW_DEMO_SEED=true, lalu `npm run db:seed:demo`. Password demo acak tidak dicetak, sehingga seed tidak menciptakan shared default login. Seed tidak otomatis dijalankan pada startup.
 
-Desain relasi, lock/snapshot protocol, dan batas ORM terdapat di [database architecture](docs/architecture/database.md). Invariant BOOKED masih harus dikoordinasikan business transactions pada tahap appointment; diagnostic tersedia di scripts/check-slot-consistency.sql.
+Desain relasi, lock/snapshot protocol, dan batas ORM terdapat di [database architecture](docs/architecture/database.md). Invariant BOOKED dijaga oleh transaksi appointment dan integration tests; diagnostic tersedia di scripts/check-slot-consistency.sql.
 
 ## PostgreSQL integration tests
 
@@ -120,7 +120,7 @@ Lihat [ADR 0006](docs/decisions/0006-appointment-lifecycle.md) dan [laporan taha
 
 Logs menggunakan JSON ConsoleLogger, requestId yang dibuat server, method, status, dan duration. URL/query/body/headers serta error messages tak terkontrol tidak dicatat. PostgreSQL probe error tidak membocorkan connection string. Cache-Control default no-store menjaga private responses; cache-aside Redis tahap 7 hanya menyimpan metadata publik. Detail TTL, invalidation, timeout, dan batas staleness ada di [ADR Cache](docs/decisions/0007-metadata-cache.md); hasil aktual dan batas validasi Redis lokal ada di [Cache Verification](docs/testing/CACHE_RELIABILITY_VERIFICATION.md). HTTP logs juga menyimpan event dan route template.
 
-Hasil terbaru tersedia di [Database verification](docs/testing/DATABASE_VERIFICATION.md). [Foundation verification](docs/testing/FOUNDATION_VERIFICATION.md) merupakan snapshot tahap 1. Blueprint berikut menunjukkan penempatan project; database models tersedia, sementara feature controllers/services domain masih menunggu tahap selanjutnya.
+Hasil terbaru tersedia di [Database verification](docs/testing/DATABASE_VERIFICATION.md). [Foundation verification](docs/testing/FOUNDATION_VERIFICATION.md) merupakan snapshot tahap 1. Blueprint berikut menunjukkan penempatan project; seluruh controller/service MVP domain tersedia.
 
 Spesifikasi terbaru: [PRD versi 1.2](docs/requirements/Healthcare_Appointment_Backend_PRD_v1.2.md). Payment Service dan payment status dari brief awal sengaja dikeluarkan dari MVP untuk memusatkan implementasi pada integritas appointment. Notification tetap menjadi extension setelah MVP stabil.
 
@@ -261,3 +261,42 @@ Unit tests menggunakan file `*.spec.ts` di samping implementation. `test/integra
 Folder notification belum dibuat karena merupakan tahap lanjutan. Saat dibutuhkan, producer dan outbox worker tetap berada di backend ini, misalnya `src/infrastructure/messaging` dan `src/modules/notifications`. Notification microservice memiliki aplikasi, dependencies, tests, dan Dockerfile sendiri dalam `services/notification-service`.
 
 Outbox write harus mengikuti transaksi appointment. RabbitMQ publisher dan consumer menangani retry serta duplicate delivery secara idempotent. Pemisahan service dilakukan setelah acceptance MVP terpenuhi.
+
+
+## Verifikasi MVP (tahap 8)
+
+Setelah restart build terbaru, Swagger UI tersedia di `/api/docs`, JSON di `/api/docs-json`, dan API di `/api/v1`. Tombol Authorize menggunakan JWT login; UI tidak menyimpan token setelah reload. Payload, role, pagination, nullable fields, timestamps, dan error catalogue ada pada document yang sama. Public routes tidak memerlukan token; detail private di luar ownership tetap 404. Swagger bersifat dokumentasi lokal, bukan frontend pasien.
+
+```powershell
+npm run format:check
+npm run lint
+npm run typecheck
+npm run test:bench
+npm run build
+# Dedicated TEST_DATABASE_URL owner + DB_RUNTIME_ROLE / DB_RUNTIME_PASSWORD harus sudah disiapkan.
+npm run db:verify-migrations
+npm run test:mvp
+```
+
+`test:mvp` menggabungkan unit/HTTP/integration/E2E dan coverage gate 70% untuk global serta setiap business service. Laporan berada di `coverage/mvp` (diabaikan Git). Redis asli memerlukan `TEST_REDIS_URL=redis://127.0.0.1:6379/15`; jika URL tidak diberikan, tiga tests Redis skipped secara eksplisit. URL diberikan tetapi server gagal akan membuat tests gagal. Database Redis 15 harus khusus tests.
+
+`db:verify-migrations` membuat database replay synthetic baru, menerapkan migration dua kali, memeriksa constraints/functions, serta memverifikasi demo/admin seed safety. Database replay dipertahankan, tidak menghapus database yang sudah ada. Owner test perlu izin CREATE DATABASE dan CREATE EXTENSION.
+
+Opt-in demo seed pada Compose:
+
+```powershell
+docker compose --profile demo run --rm demo-seed
+```
+
+Service ini tidak aktif pada startup biasa dan tidak menciptakan reusable demo login passwords. Untuk bootstrap admin di Docker, set environment bootstrap privat lalu `docker compose run --rm -e BOOTSTRAP_ADMIN_EMAIL -e BOOTSTRAP_ADMIN_PASSWORD migrate node prisma/seeds/admin.mjs`. Existing admin tetap ditolak/preserved.
+
+Benchmark reproducible memakai database synthetic baru dan build terbaru:
+
+```powershell
+# TEST_DATABASE_URL menunjuk dedicated test owner; database benchmark baru dibuat otomatis.
+npm run benchmark:mvp
+```
+
+Default: 20 clients, warmup 30 detik + measurement 120 detik untuk masing-masing directory, schedule, dan booking. Run sekitar 8 menit. Benchmark mengganti rate limiter hanya pada test application, tetap memakai guards/runtime database role. Tidak mengubah API development yang sedang berjalan. `BENCHMARK_PROFILE=smoke` hanya memeriksa workload singkat. Redis dapat diberikan melalui `BENCHMARK_REDIS_URL` pada instance/database khusus benchmark; tanpa Redis, hasil diberi label PostgreSQL fallback. Jangan memakai Redis database aplikasi bersama. Detail metode dan hasil: [benchmarks](benchmarks/README.md).
+
+Acceptance AC01-AC12, limitations, native runtime versions, dan remaining dependency advisories: [MVP report](docs/testing/MVP_VERIFICATION.md), [security review](docs/testing/SECURITY_REVIEW.md). CI quality menyediakan PostgreSQL/Redis dan coverage; job Compose memeriksa fresh runner setup. Status workflow harus diverifikasi di GitHub setelah push; konfigurasi workflow saja tidak membuktikan live CI sudah lulus.

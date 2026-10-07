@@ -30,6 +30,9 @@ import { AppointmentsModule } from './modules/appointments/appointments.module';
     SchedulesModule,
     AppointmentsModule,
   ],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [
+    ThrottlerGuard,
+    { provide: APP_GUARD, useExisting: ThrottlerGuard },
+  ],
 })
 export class AppModule {}

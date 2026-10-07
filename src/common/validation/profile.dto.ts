@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
@@ -37,6 +38,12 @@ export const BirthDate = () =>
   });
 
 export class EmailDto {
+  @ApiProperty({
+    type: String,
+    required: true,
+    format: 'email',
+    maxLength: 254,
+  })
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
@@ -45,13 +52,23 @@ export class EmailDto {
   email!: string;
 }
 export class UpdateProfileDto {
+  @ApiProperty({ type: String, required: false, minLength: 1, maxLength: 200 })
   @Present()
   @Trim()
   @IsString()
   @MinLength(1)
   @MaxLength(200)
   fullName?: string;
-  @Present() @BirthDate() birthDate?: string;
+  @ApiProperty({
+    type: String,
+    required: false,
+    format: 'date',
+    description: 'YYYY-MM-DD, not in the future; null is rejected',
+  })
+  @Present()
+  @BirthDate()
+  birthDate?: string;
+  @ApiProperty({ type: String, required: false, minLength: 1, maxLength: 30 })
   @Present()
   @Trim()
   @IsString()
@@ -60,6 +77,9 @@ export class UpdateProfileDto {
   phoneNumber?: string;
 }
 export class AdminUpdateUserDto extends UpdateProfileDto {
-  @Present() @IsBoolean() isActive?: boolean;
+  @ApiProperty({ type: Boolean, required: false })
+  @Present()
+  @IsBoolean()
+  isActive?: boolean;
 }
 export class UserListQueryDto extends PaginationDto {}

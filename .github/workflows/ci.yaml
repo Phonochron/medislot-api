@@ -43,9 +43,28 @@ jobs:
       - run: npm run prisma:validate
       - run: npm run db:migrate
       - run: npm run db:provision
+      - run: npm run db:verify-migrations
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
-      - run: npm run test:integration
+      - run: npm run test:bench
+      - run: npm run test:mvp
       - run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mvp-coverage
+          path: coverage/mvp
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/setup-env.mjs
+      - run: docker compose --project-name medislot-ci up --build --wait --wait-timeout 240
+      - run: node scripts/verify-compose.mjs
+      - name: Remove isolated runner containers and volumes
+        if: always()
+        run: docker compose --project-name medislot-ci down --volumes

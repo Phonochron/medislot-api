@@ -1,3 +1,5 @@
+import { ApiTags } from '@nestjs/swagger';
+import { ApiEndpoint } from '../../common/openapi/api-endpoint';
 import {
   Body,
   Controller,
@@ -19,25 +21,42 @@ import {
 } from '../../common/validation/profile.dto';
 import { UsersService } from './users.service';
 
+@ApiTags('users')
 @Controller('users')
 export class UsersController {
   constructor(private readonly users: UsersService) {}
-  @Get('me') me(@CurrentUser() user: AuthPrincipal) {
+  @ApiEndpoint('Read own profile', 'User', { status: 200, paginated: false })
+  @Get('me')
+  me(@CurrentUser() user: AuthPrincipal) {
     return this.users.profile(user.id);
   }
-  @Patch('me') updateMe(
+  @ApiEndpoint('Update own profile', 'User', { status: 200, paginated: false })
+  @Patch('me')
+  updateMe(
     @CurrentUser() user: AuthPrincipal,
     @Body() input: UpdateProfileDto,
   ) {
     return this.users.update(user.id, input, user);
   }
-  @Roles('ADMIN') @Get() list(@Query() query: UserListQueryDto) {
+  @ApiEndpoint('List users (admin)', 'User', { status: 200, paginated: true })
+  @Roles('ADMIN')
+  @Get()
+  list(@Query() query: UserListQueryDto) {
     return this.users.list(query);
   }
-  @Roles('ADMIN') @Get(':id') detail(@Param('id', ParseUUIDPipe) id: string) {
+  @ApiEndpoint('Read user (admin)', 'User', { status: 200, paginated: false })
+  @Roles('ADMIN')
+  @Get(':id')
+  detail(@Param('id', ParseUUIDPipe) id: string) {
     return this.users.profile(id);
   }
-  @Roles('ADMIN') @Patch(':id') update(
+  @ApiEndpoint('Update or deactivate user (admin)', 'User', {
+    status: 200,
+    paginated: false,
+  })
+  @Roles('ADMIN')
+  @Patch(':id')
+  update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() input: AdminUpdateUserDto,
     @CurrentUser() actor: AuthPrincipal,
