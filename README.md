@@ -2,15 +2,15 @@
 
 Backend portfolio untuk doctor directory, schedules, booking, reschedule, cancellation, dan attendance lifecycle. Stack: NestJS, TypeScript, Prisma, PostgreSQL, Redis, Jest, Docker, serta optional RabbitMQ notification workers.
 
-**Kandidat release portofolio v1.0.0** disiapkan lokal; belum dipublish. [Portfolio overview](PORTFOLIO.md), [changelog](CHANGELOG.md), [release notes](docs/releases/v1.0.0.md), dan [release verification](docs/releases/VERIFICATION.md) merangkum hasil serta batasnya.
+**Demo portofolio v1.0.0 tersedia online** dengan data sintetis. Ini bukan layanan klinik nyata. [Portfolio overview](PORTFOLIO.md), [changelog](CHANGELOG.md), dan [release notes historis](docs/releases/v1.0.0.md) menjelaskan scope backend; publikasi demo tidak berarti GitHub release sudah dibuat.
 
 Implementasi tahap 1–9 tersedia. PostgreSQL menjaga booking/audit/outbox secara atomik dengan row locks, unique/exclusion constraints, dan bounded transaction retry. Notification menggunakan **demo provider**, tanpa mengirim email/SMS nyata. Payment sengaja dikeluarkan dari scope.
 
-**Bukti terbaru pada commit `d23d7b9`:** [GitHub CI](https://github.com/Phonochron/medislot-api/actions/runs/37646645981) lulus: **196 tests MVP**, notification integration, Redis/RabbitMQ, build, migration/seed replay, fresh core Docker Compose, serta demo **22 HTTP steps dan 3 notification receipts**. Kedua job tidak memiliki annotations. Ini bukti dari CI; Docker Desktop lokal masih tidak dapat start. Profile notification terpisah belum memiliki end-to-end container evidence.
+**Bukti CI:** [run commit `898204f`](https://github.com/Phonochron/medislot-api/actions/runs/47762983082) lulus untuk backend, portal pasien, dan core Compose. Lihat [Actions](https://github.com/Phonochron/medislot-api/actions) untuk run yang lebih baru. Profile container notification terpisah belum memiliki bukti end-to-end.
 
-Mulai dari [demo backend](docs/demo/BACKEND_DEMO.md), [laporan finalisasi](docs/testing/FINALIZATION_VERIFICATION.md), atau [arsitektur](docs/architecture/system.md). Commit di atas mencakup finalisasi/demo dan perbaikan workflow/test; persiapan deployment berikutnya memiliki verifikasi lokal tersendiri dan masih menunggu CI baru.
+Mulai dari [portal pasien](https://medislot-patient-web.vercel.app), [arsitektur](docs/architecture/system.md), atau [panduan demo backend](docs/demo/BACKEND_DEMO.md).
 
-Demo online: [Swagger](https://medislot-api-demo.vercel.app/api/docs) dan [health](https://medislot-api-demo.vercel.app/api/v1/health/live), menggunakan [Vercel Hobby + Neon Free](docs/operations/VERCEL_NEON_DEMO.md). Database Neon `medislot-demo` memiliki migrasi, role runtime terbatas, dan data sintetis. Verifikasi cloud lulus **11 pemeriksaan endpoint publik**, rendering Swagger di browser, dan **21 langkah authenticated**; lihat [bukti deployment](docs/testing/CLOUD_DEMO_VERIFICATION.md). Redis memakai fallback PostgreSQL dan notification workers belum dideploy. [Konfigurasi Render sebelumnya](docs/operations/RENDER_NEON_DEMO.md) tetap tersedia, tetapi pembuatan service Free ditolak karena akun meminta payment info.
+Demo online menggunakan [Vercel dan Neon](docs/operations/VERCEL_NEON_DEMO.md): [portal pasien](https://medislot-patient-web.vercel.app), [Swagger](https://medislot-api-demo.vercel.app/api/docs), dan [health](https://medislot-api-demo.vercel.app/api/v1/health/live). [Laporan verifikasi publik](docs/testing/PUBLIC_DEMO.md) mencatat 12 pemeriksaan API dan alur pasien sintetis melalui API frontend; tampilan deployment publik belum diverifikasi langsung di browser pada run tersebut. Redis memakai fallback PostgreSQL dan notification workers belum dideploy.
 
 ## Portal pasien
 
@@ -21,7 +21,7 @@ npm ci --prefix frontend
 npm --prefix frontend run dev
 ```
 
-Buka <http://127.0.0.1:5173>. Secara default, proxy lokal terhubung ke backend demo Vercel/Neon; gunakan data sintetis. Frontend belum dipublish online. Token disimpan di memory sehingga refresh halaman memerlukan login kembali. Lihat [hasil verifikasi frontend](docs/testing/PATIENT_WEB_VERIFICATION.md).
+Buka <http://127.0.0.1:5173>. Secara default, proxy lokal terhubung ke backend demo Vercel/Neon; gunakan data sintetis. Token disimpan di memory sehingga refresh halaman memerlukan login kembali. Lihat [panduan frontend](frontend/README.md) dan [verifikasi browser berbasis fixture](docs/testing/PATIENT_WEB_VERIFICATION.md).
 
 ## Quick start dengan Docker
 
@@ -135,7 +135,7 @@ npm run test:bench
 
 `TEST_REDIS_URL` harus menggunakan Redis DB15; `TEST_RABBITMQ_URL` mengaktifkan real broker suite. Suite ini di-skip bila URL tidak diberikan dan gagal bila configured dependency unavailable. Notification package perlu `npm ci --prefix services/notification-service` terlebih dahulu. Tests memakai data sintetis tanpa reset/drop database existing.
 
-CI menjalankan quality, real PostgreSQL/Redis/RabbitMQ suites, fresh migration/seed replay, coverage, build, dan core Compose. Finalisasi menambahkan demo checks dan sanitized artifact; hasil CI untuk perubahan baru tetap perlu diverifikasi. Benchmark reports historis mencantumkan hardware/dataset/cache condition; angka sebelum outbox tidak disebut performance versi terbaru.
+CI menjalankan quality, real PostgreSQL/Redis/RabbitMQ suites, fresh migration/seed replay, coverage, build, dan core Compose. Periksa hasil CI untuk setiap commit sebelum mengandalkannya. Benchmark reports historis mencantumkan hardware/dataset/cache condition; angka sebelum outbox tidak disebut performance versi terbaru.
 
 ## Struktur dan maintenance
 
@@ -156,4 +156,4 @@ docs/               requirements, architecture, decisions, API, demo, operations
 
 Controllers menerjemahkan DTO/actor ke service. Domain service menjaga business rules; transaction helpers menerima transaction client yang sama. Database constraints melindungi invariant ketika satu jalur kode salah. Tests menggunakan `@jest/globals` eksplisit dan `injectGlobals:false`; jangan menjalankan `.spec.ts` langsung dengan Node.
 
-[PRD v1.2](docs/requirements/Healthcare_Appointment_Backend_PRD_v1.2.md), [implementation plan](docs/IMPLEMENTATION_PLAN.md), dan [security review](docs/testing/SECURITY_REVIEW.md) menyimpan scope serta trade-offs. Advisory dependency yang tercatat belum seluruhnya diselesaikan; CI hijau tidak berarti dependency audit bersih. Production release memerlukan packaging/security dan operational review sesuai target hosting. Deployment, data medis nyata, frontend, dan release GitHub tidak dilakukan oleh finalisasi/demo ini.
+[PRD v1.2](docs/requirements/Healthcare_Appointment_Backend_PRD_v1.2.md), [implementation plan](docs/IMPLEMENTATION_PLAN.md), dan [security review](docs/testing/SECURITY.md) menyimpan scope serta trade-offs. Advisory dependency belum seluruhnya diselesaikan; CI hijau tidak berarti dependency audit bersih. Data medis nyata memerlukan security, operasional, dan tinjauan kepatuhan terpisah.

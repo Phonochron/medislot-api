@@ -1,6 +1,6 @@
 # Patient frontend deployment
 
-This plan is for a synthetic portfolio demo. The frontend and API are separate Vercel projects; the API already exists as `medislot-api-demo` in the `monarch113s-projects` workspace. The frontend project has not yet been created. Creating or linking it and publishing its deployment require the requested deployment step.
+This guide is for the synthetic portfolio demo. The frontend and API are separate Vercel projects in the `monarch113s-projects` workspace. The deployed frontend is <https://medislot-patient-web.vercel.app>; the API project is `medislot-api-demo`. See the [public verification report](../testing/PUBLIC_DEMO.md) for the deployment and its verification limits.
 
 ## Prepared configuration
 
@@ -8,7 +8,7 @@ This plan is for a synthetic portfolio demo. The frontend and API are separate V
 | --- | --- |
 | Repository | `Phonochron/medislot-api` |
 | Workspace | `monarch113s-projects`; verify the plan and account before creation |
-| Frontend project name | `medislot-patient-web` proposed; confirm availability when creating |
+| Frontend project name | `medislot-patient-web` |
 | Root directory | `frontend` |
 | Framework | Vite; `frontend/vercel.json` provides the SPA fallback and API rewrite |
 | Build command | `npm run build` |
@@ -23,12 +23,18 @@ The repository-root `.vercelignore` must not exclude `frontend/`: Vercel applies
 
 ## Prerequisites
 
-1. Confirm a successful CI run and the intended Git revision. Git integration already deploys changes to the existing backend production project automatically when `main` is pushed; a push is therefore also a backend deployment trigger. Review production behavior before pushing future changes.
+1. Confirm a successful CI run and the intended Git revision. Git integration deploys both frontend and backend projects automatically when `main` is pushed. A push is therefore also a production deployment trigger; review production behavior before pushing future changes.
 2. Verify the backend version and its protected home endpoint using `DEMO_REQUIRE_REDIS=false` and `npm run demo:verify:deployed`. The frontend requires `/api/v1/appointments/me/next`.
 3. Prepare future synthetic schedules on the dedicated hosted demo database using the explicitly opted-in hosted setup. The seed is repeatable and preserves booked slots; it does not run automatically or replenish an entirely booked window. Check that at least one future slot is available. Do not reset existing data.
 4. Review the remaining Prisma dependency advisories in [security review](../testing/SECURITY.md) and decide whether their documented limitations are acceptable for the synthetic demo.
 
-## After approval and deployment
+## Maintaining demo availability
+
+Check the public doctor directory and available schedules regularly. The opt-in demo seed adds slots for 14 days, starting tomorrow in WIB. Running it again extends the window and skips existing overlapping slots; it does not reopen booked slots or automatically make an entirely booked day available. It does not run on a schedule.
+
+For an authorized refresh, identify the dedicated `medislot_demo` database and its restricted runtime connection before running the seed. Supply `DATABASE_URL` through a private environment, set `NODE_ENV=development` and `ALLOW_DEMO_SEED=true` for the seed process, and run `npm run db:seed:demo`. The seed refuses `NODE_ENV=production`; the opt-in applies to this separate maintenance process, not to the deployed API's environment. Never print or commit connection strings. Check the public directory and future slots afterward. Do not reset the database or alter existing appointments to create availability.
+
+## After deployment
 
 Verify the project owner, Git revision, root directory, API rewrite, and resulting public URL. In a fresh browser, exercise patient registration, login, directory, booking, reschedule, cancellation, and profile using synthetic data. Check desktop and mobile, direct navigation and refresh of a frontend route, API error states, and that no email/SMS is claimed. Verify the deployed backend and record the actual results separately; fixture tests or a successful build do not prove the hosted journey. Do not include credentials, tokens, or private responses in the report.
 

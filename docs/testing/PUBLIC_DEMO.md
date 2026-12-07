@@ -12,3 +12,7 @@ Date: 2026-12-07 (Asia/Jakarta). This is a synthetic portfolio demo, not a real 
 - Browser automation was unavailable, so the deployed visual layout and actual browser interaction were not verified in this run. Earlier fixture-based Chromium checks do not establish a live browser pass.
 
 The demo seed was run explicitly against the verified dedicated Neon database using its limited runtime role. It adds future synthetic schedules and preserves existing bookings. Schedules are not replenished automatically and require operational monitoring. Notifications remain demo-only, with no real email or SMS delivery.
+
+## Documentation handover check
+
+On 2026-12-07, both public domains resolved to READY deployments from commit `898204f0d9f04f32e98638444785eb56087d83f8`. Its [GitHub Actions run](https://github.com/Phonochron/medislot-api/actions/runs/47762983082) passed quality, patient web, and Compose. A fresh read-only check returned frontend HTTP 200, five doctors, and 56 future slots; all 12 API checks passed with PostgreSQL up and Redis down. This did not repeat the authenticated patient journey or browser visual verification above.

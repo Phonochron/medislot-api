@@ -4,6 +4,10 @@ React/TypeScript frontend for the existing NestJS API. This package has its own
 exact dependency versions, lockfile, build, and tests. Backend source and database
 credentials are never imported into browser code.
 
+The synthetic public demo is available at <https://medislot-patient-web.vercel.app>.
+See the [public verification report](../docs/testing/PUBLIC_DEMO.md) for its
+verified API flow and browser-testing limitation.
+
 ## Run
 
 ```powershell
