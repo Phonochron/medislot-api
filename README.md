@@ -85,7 +85,7 @@ Tujuh versioned migrations mencakup schema, `btree_gist`, exclusion constraints,
 
 Bootstrap admin: set BOOTSTRAP_ADMIN_EMAIL dan BOOTSTRAP_ADMIN_PASSWORD melalui environment privat, lalu `npm run db:seed:admin`. Bcrypt cost 12; script menolak jika admin sudah ada dan tidak menimpa akun lama. Hapus bootstrap variables dari shell setelah selesai.
 
-`npm run db:seed:demo` membutuhkan NODE_ENV bukan production dan ALLOW_DEMO_SEED=true. Seed profil sintetis memakai password acak yang tidak dicetak, sehingga bukan login accounts untuk presentasi. Gunakan demo runner untuk skenario yang dapat dicoba ulang. Seed tidak dijalankan saat startup biasa.
+`npm run db:seed:demo` membutuhkan NODE_ENV bukan production dan ALLOW_DEMO_SEED=true. Seed membuat profil sintetis serta hingga empat slot per hari untuk 14 hari mulai besok. Jalankan kembali untuk memperbarui rentang; slot yang sudah ada, termasuk yang dipesan, tidak diubah. Seed tidak berjalan otomatis dan menolak production. [Setup demo hosted](docs/operations/VERCEL_NEON_DEMO.md) menyediakan provisioning terpisah yang harus dijalankan dan diverifikasi secara eksplisit. Password profil seed dibuat acak dan tidak dicetak; pengunjung dapat mendaftar sebagai pasien dengan data sintetis. Gunakan demo runner untuk skenario backend yang dapat dicoba ulang.
 
 ## Kontrak API
 

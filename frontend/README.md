@@ -38,6 +38,8 @@ src/
 ## UX and security decisions
 
 - Indonesian UI; appointment times are explicitly in `Asia/Jakarta` (WIB).
+- A site-wide notice asks visitors to use synthetic data and states that clinic
+  services and notifications are not real.
 - Default login/registration destination is `/home`; returning to a protected
   page preserves its destination. Search remains available at `/`.
 - Home shows the nearest future confirmed appointment and links to booking,

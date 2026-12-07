@@ -46,9 +46,40 @@ try {
           data: { userId: user.id, fullName: 'Synthetic Patient' },
         });
     }
+    const doctor = await tx.doctor.findFirst({
+      where: {
+        licenseNumber: 'DEMO-NOT-A-REAL-LICENSE',
+        user: { email: 'doctor.demo@example.invalid', isActive: true },
+      },
+      select: { id: true },
+    });
+    if (!doctor) throw new Error('Synthetic demo doctor is unavailable');
+    const tomorrow = new Date(Date.now() + 7 * 60 * 60 * 1000);
+    tomorrow.setUTCHours(0, 0, 0, 0);
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+    for (let day = 0; day < 14; day++) {
+      for (const hour of [3, 4, 7, 8]) {
+        const startTime = new Date(tomorrow);
+        startTime.setUTCDate(startTime.getUTCDate() + day);
+        startTime.setUTCHours(hour);
+        const endTime = new Date(startTime.getTime() + 30 * 60 * 1000);
+        const existing = await tx.schedule.findFirst({
+          where: {
+            doctorId: doctor.id,
+            startTime: { lt: endTime },
+            endTime: { gt: startTime },
+          },
+          select: { id: true },
+        });
+        if (!existing)
+          await tx.schedule.create({
+            data: { doctorId: doctor.id, startTime, endTime },
+          });
+      }
+    }
   });
   console.log(
-    'Synthetic demo profiles seeded; no reusable login passwords created.',
+    'Synthetic demo profiles and future schedules seeded; no reusable login passwords created.',
   );
 } catch {
   console.error(

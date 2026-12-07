@@ -83,6 +83,10 @@ export function Layout() {
           </div>
         </div>
       </header>
+      <div className="demo-notice">
+        Demo portofolio. Gunakan data sintetis, bukan data pribadi atau medis.
+        Tidak ada layanan klinik atau notifikasi nyata.
+      </div>
       <main id="main" className="main-content" tabIndex={-1} ref={main}>
         <Outlet />
       </main>

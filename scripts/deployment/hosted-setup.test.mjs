@@ -90,6 +90,14 @@ test(
       assert.equal(
         (
           await client.query(
+            "SELECT count(*)::int AS count FROM schedules WHERE status = 'AVAILABLE' AND start_time > now()",
+          )
+        ).rows[0].count,
+        56,
+      );
+      assert.equal(
+        (
+          await client.query(
             'SELECT count(*)::int AS count FROM _prisma_migrations WHERE finished_at IS NOT NULL',
           )
         ).rows[0].count,

@@ -229,6 +229,9 @@ test('patient can review, book, reschedule, cancel, update profile and sign out'
 }) => {
   await apiFixture(page);
   await login(page);
+  await expect(page.locator('.demo-notice')).toContainText(
+    'Gunakan data sintetis',
+  );
   await chooseDoctor(page);
   await reviewBooking(page);
   await page.getByRole('button', { name: 'Konfirmasi janji temu' }).click();

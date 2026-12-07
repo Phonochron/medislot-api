@@ -138,6 +138,14 @@ hr {
   background: #ffffffed;
   border-bottom: 1px solid var(--color-border);
 }
+.demo-notice {
+  background: var(--color-surface, #f4f5f7);
+  color: var(--color-ink);
+  padding: 12px 32px;
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
 .header-inner {
   max-width: 1180px;
   margin: auto;
