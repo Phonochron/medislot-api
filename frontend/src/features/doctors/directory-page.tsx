@@ -54,15 +54,14 @@ export function DirectoryPage() {
       <section className="directory-heading">
         <div className="directory-intro">
           <span className="eyebrow directory-eyebrow">
-            <span aria-hidden="true" /> PORTAL JANJI TEMU DEMO
+            <span aria-hidden="true" /> PORTAL JANJI TEMU
           </span>
           <h1>Cari dokter</h1>
           <p className="muted">
             Temukan dokter dan pilih waktu konsultasi yang sesuai untuk Anda.
           </p>
           <Link to="/clinic" className="text-link directory-clinic-link">
-            Lihat informasi klinik demo{' '}
-            <ArrowUpRight size={17} aria-hidden="true" />
+            Lihat informasi klinik <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
         </div>
         <div className="journey-card" aria-label="Cara membuat janji temu">

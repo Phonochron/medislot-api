@@ -125,7 +125,7 @@ export function ProfilePage() {
             </label>
             <p className="small muted">
               Email dan kata sandi belum dapat diubah melalui portal ini.
-              Gunakan data sintetis untuk demo.
+              Gunakan data sintetis.
             </p>
             <Button type="submit" busy={mutation.isPending}>
               Simpan perubahan

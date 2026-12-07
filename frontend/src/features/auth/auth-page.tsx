@@ -95,8 +95,8 @@ export function AuthPage({ register = false }: { register?: boolean }) {
           <span>Rencanakan. Konfirmasi. Kelola.</span>
         </div>
         <p className="small">
-          Demo ini menggunakan data sintetis. Jangan masukkan informasi medis
-          atau identitas nyata.
+          Gunakan data sintetis. Jangan masukkan informasi medis atau identitas
+          nyata.
         </p>
       </section>
       <section className="panel auth-panel">
@@ -122,7 +122,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                 autoComplete="name"
                 required
                 maxLength={200}
-                placeholder="Nama pasien demo"
+                placeholder="Nama pasien"
               />
             </label>
           )}

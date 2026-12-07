@@ -12,7 +12,7 @@ export function ClinicLocation() {
           {clinicDetails.address} · {clinicDetails.serviceLocation}
         </p>
         <Link to="/clinic" className="text-link">
-          Informasi klinik demo
+          Informasi klinik
         </Link>
       </div>
     </div>
@@ -21,14 +21,9 @@ export function ClinicLocation() {
 
 export function VisitInstructions() {
   return (
-    <section
-      className="visit-instructions"
-      aria-label="Petunjuk kedatangan demo"
-    >
+    <section className="visit-instructions" aria-label="Petunjuk kedatangan">
       <h2>Petunjuk kedatangan</h2>
-      <p className="small muted">
-        Contoh untuk demo. Klinik dan lokasi ini tidak nyata.
-      </p>
+      <p className="small muted">Klinik dan lokasi ini bersifat fiktif.</p>
       <ol>
         {clinicDetails.arrivalInstructions.map((item) => (
           <li key={item}>{item}</li>

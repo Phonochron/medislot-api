@@ -95,8 +95,8 @@ export function Layout() {
         </div>
       </header>
       <div className="demo-notice">
-        Demo portofolio. Gunakan data sintetis, bukan data pribadi atau medis.
-        Tidak ada layanan klinik atau notifikasi nyata.
+        Gunakan data sintetis, bukan data pribadi atau medis. Tidak ada layanan
+        klinik atau notifikasi nyata.
       </div>
       <main
         id="main"
@@ -115,11 +115,11 @@ export function Layout() {
             <Link className="brand-small" to="/">
               <HeartPulse size={20} aria-hidden="true" /> MediSlot
             </Link>
-            <span>Demo portofolio · Jadwal dalam WIB</span>
+            <span>Jadwal dalam WIB</span>
           </div>
           <nav className="footer-nav" aria-label="Tautan footer">
             <Link to="/">Direktori dokter</Link>
-            <Link to="/clinic">Informasi klinik demo</Link>
+            <Link to="/clinic">Informasi klinik</Link>
           </nav>
         </div>
       </footer>

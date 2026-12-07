@@ -128,7 +128,7 @@ export function AppointmentPage() {
       <div className="detail-layout appointment-layout">
         <section className="panel appointment-detail">
           <h2>Ringkasan janji temu</h2>
-          <p className="muted">Informasi jadwal dan lokasi konsultasi demo.</p>
+          <p className="muted">Informasi jadwal dan lokasi konsultasi.</p>
           <AppointmentSummary
             doctor={doctor}
             startTime={appointment.startTime}

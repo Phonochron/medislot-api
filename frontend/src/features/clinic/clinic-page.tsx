@@ -21,7 +21,7 @@ export function ClinicPage() {
           <h2>Lokasi dan layanan</h2>
           <dl className="summary-list">
             <div>
-              <dt>Alamat demo</dt>
+              <dt>Alamat contoh</dt>
               <dd>{clinicDetails.address}</dd>
             </div>
             <div>
@@ -29,11 +29,11 @@ export function ClinicPage() {
               <dd>{clinicDetails.serviceLocation}</dd>
             </div>
             <div>
-              <dt>Jam operasional demo</dt>
+              <dt>Jam operasional</dt>
               <dd>{clinicDetails.hours}</dd>
             </div>
             <div>
-              <dt>Kontak demo</dt>
+              <dt>Kontak contoh</dt>
               <dd>
                 {clinicDetails.contact}
                 <span className="field-hint contact-hint">
@@ -43,8 +43,8 @@ export function ClinicPage() {
             </div>
           </dl>
           <p className="small muted">
-            Klinik ini tidak menyediakan layanan nyata. Waktu konsultasi pada
-            demo mengikuti slot dokter yang tersedia.
+            Klinik ini tidak menyediakan layanan nyata. Waktu konsultasi
+            mengikuti slot dokter yang tersedia.
           </p>
           <Link to="/" className="button button-primary">
             Cari dokter dan jadwal

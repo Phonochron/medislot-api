@@ -1,8 +1,8 @@
 // Public, synthetic content for a single-location portfolio demo.
 // This is not clinic data supplied by the API or a real care provider.
 export const clinicDetails = {
-  name: 'Klinik MediSlot — Demo',
-  address: 'Gedung Klinik Demo, lantai 1',
+  name: 'Klinik MediSlot',
+  address: 'Gedung Klinik, lantai 1',
   serviceLocation: 'Ruang konsultasi A',
   hours: 'Senin–Sabtu, 08.00–18.00 WIB (contoh)',
   contact: 'klinik@example.invalid',

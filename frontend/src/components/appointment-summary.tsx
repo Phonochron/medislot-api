@@ -42,7 +42,7 @@ export function AppointmentSummary({
         </dd>
       </div>
       <div>
-        <dt>Lokasi demo</dt>
+        <dt>Lokasi konsultasi</dt>
         <dd>
           {clinicDetails.address} · {clinicDetails.serviceLocation}
         </dd>

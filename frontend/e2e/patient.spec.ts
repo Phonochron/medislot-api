@@ -283,7 +283,7 @@ test('patient can review, book, reschedule, cancel, update profile and sign out'
     page.getByRole('heading', { name: 'Janji temu berhasil dibuat' }),
   ).toBeVisible();
   await expect(
-    page.getByRole('region', { name: 'Petunjuk kedatangan demo' }),
+    page.getByRole('region', { name: 'Petunjuk kedatangan' }),
   ).toContainText('15 menit');
   await expect(page.locator('.appointment-detail')).toContainText(
     'Ruang konsultasi A',
@@ -331,7 +331,7 @@ test('patient can review, book, reschedule, cancel, update profile and sign out'
     page.getByText('Appointment berhasil dibatalkan.'),
   ).toBeVisible();
   await expect(
-    page.getByRole('region', { name: 'Petunjuk kedatangan demo' }),
+    page.getByRole('region', { name: 'Petunjuk kedatangan' }),
   ).toHaveCount(0);
   await expect(
     page.getByRole('button', { name: 'Ubah jadwal', exact: true }),
@@ -575,10 +575,10 @@ test('clinic information is available before booking and clearly synthetic', asy
   await apiFixture(page);
   await page.goto('/clinic');
   await expect(
-    page.getByRole('heading', { name: 'Klinik MediSlot — Demo', exact: true }),
+    page.getByRole('heading', { name: 'Klinik MediSlot', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText('Gedung Klinik Demo, lantai 1', { exact: true }),
+    page.getByText('Gedung Klinik, lantai 1', { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText('Ruang konsultasi A', { exact: true }),
@@ -590,7 +590,7 @@ test('clinic information is available before booking and clearly synthetic', asy
     page.getByText('Alamat contoh; tidak menerima pesan.'),
   ).toBeVisible();
   await expect(
-    page.getByRole('region', { name: 'Petunjuk kedatangan demo' }),
+    page.getByRole('region', { name: 'Petunjuk kedatangan' }),
   ).toContainText('15 menit');
   await expect(page.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(
     0,

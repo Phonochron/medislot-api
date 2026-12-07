@@ -92,8 +92,7 @@ export function DoctorPage() {
           <span className="speciality-tag">{profile.speciality.name}</span>
           <h1>{profile.fullName}</h1>
           <p className="muted">
-            {profile.bio ||
-              'Profil dokter untuk demonstrasi pemesanan appointment.'}
+            {profile.bio || 'Lihat jadwal konsultasi yang tersedia.'}
           </p>
           <hr />
           <ClinicLocation />
@@ -102,7 +101,7 @@ export function DoctorPage() {
             <span>Semua waktu ditampilkan dalam WIB</span>
           </div>
           <p className="small muted">
-            Dokter dan jadwal pada aplikasi ini merupakan data demo.
+            Profil dokter dan jadwal menggunakan data sintetis.
           </p>
         </aside>
         <section className="panel booking-panel">
