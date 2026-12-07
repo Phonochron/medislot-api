@@ -239,6 +239,35 @@ async function reviewBooking(page: Page) {
   ).toBeVisible();
 }
 
+test('directory guidance remains usable on mobile with reduced motion', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await apiFixture(page);
+  await page.goto('/');
+  await expect(page.getByText('Mulai dalam tiga langkah')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Lihat jadwal' })).toBeVisible();
+  await page.screenshot({
+    path: 'test-results/directory-mobile.png',
+    fullPage: true,
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  const duration = await page
+    .locator('.page-transition')
+    .evaluate((element) => getComputedStyle(element).animationDuration);
+  expect(Number.parseFloat(duration)).toBeLessThan(0.01);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.screenshot({
+    path: 'test-results/directory-desktop.png',
+    fullPage: true,
+  });
+});
+
 test('patient can review, book, reschedule, cancel, update profile and sign out', async ({
   page,
 }) => {

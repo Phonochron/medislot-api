@@ -1,7 +1,13 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CalendarDays, Clock3, RefreshCw } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarDays,
+  Clock3,
+  RefreshCw,
+  UserRound,
+} from 'lucide-react';
 import { useSession } from '../../app/session';
 import { Button, Loading, QueryError, Status } from '../../components/ui';
 import { dateLabel, dayKey, timeLabel, todayWib } from '../../lib/date';
@@ -30,7 +36,6 @@ export function HomePage() {
     <div className="patient-home">
       <div className="home-heading">
         <div>
-          <p className="home-kicker">PORTAL PASIEN</p>
           <h1>Beranda</h1>
           <p className="muted">
             Lihat jadwal terdekat dan kelola janji temu Anda.
@@ -109,14 +114,27 @@ export function HomePage() {
 
         <aside className="home-links" aria-label="Akses pasien">
           <h2>Kelola janji temu</h2>
-          <Link to="/appointments" className="home-shortcut">
+          <Link
+            to="/appointments"
+            className="home-shortcut home-shortcut-history"
+          >
+            <CalendarDays
+              className="home-shortcut-icon"
+              size={22}
+              aria-hidden="true"
+            />
             <div>
               <strong>Semua janji temu</strong>
               <span>Lihat jadwal dan riwayat konsultasi.</span>
             </div>
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
-          <Link to="/profile" className="home-shortcut">
+          <Link to="/profile" className="home-shortcut home-shortcut-profile">
+            <UserRound
+              className="home-shortcut-icon"
+              size={22}
+              aria-hidden="true"
+            />
             <div>
               <strong>Profil pasien</strong>
               <span>Periksa dan perbarui informasi dasar.</span>

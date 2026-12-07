@@ -1,7 +1,13 @@
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowUpRight, Search, SlidersHorizontal } from 'lucide-react';
+import {
+  ArrowUpRight,
+  CalendarDays,
+  Check,
+  Search,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { request, queryString } from '../../api/client';
 import type { Doctor, Speciality } from '../../api/types';
 import {
@@ -46,18 +52,44 @@ export function DirectoryPage() {
   return (
     <>
       <section className="directory-heading">
-        <div>
-          <span className="eyebrow">JANJI TEMU KLINIK</span>
+        <div className="directory-intro">
+          <span className="eyebrow directory-eyebrow">
+            <span aria-hidden="true" /> PORTAL JANJI TEMU DEMO
+          </span>
           <h1>Cari dokter</h1>
           <p className="muted">
-            Pilih spesialisasi, kenali dokternya, lalu temukan jadwal yang
-            tersedia.
+            Temukan dokter dan pilih waktu konsultasi yang sesuai untuk Anda.
           </p>
+          <Link to="/clinic" className="text-link directory-clinic-link">
+            Lihat informasi klinik demo{' '}
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
         </div>
-        <Link to="/clinic" className="text-link">
-          Lokasi dan informasi klinik{' '}
-          <ArrowUpRight size={17} aria-hidden="true" />
-        </Link>
+        <div className="journey-card" aria-label="Cara membuat janji temu">
+          <div className="journey-card-heading">
+            <span className="journey-icon">
+              <CalendarDays size={21} aria-hidden="true" />
+            </span>
+            <div>
+              <strong>Janji temu, lebih mudah</strong>
+              <span>Mulai dalam tiga langkah</span>
+            </div>
+          </div>
+          <ol className="journey-steps">
+            <li>
+              <Search size={15} aria-hidden="true" />
+              <span>Cari dokter</span>
+            </li>
+            <li>
+              <CalendarDays size={15} aria-hidden="true" />
+              <span>Pilih jadwal</span>
+            </li>
+            <li>
+              <Check size={15} aria-hidden="true" />
+              <span>Konfirmasi</span>
+            </li>
+          </ol>
+        </div>
       </section>
       <form className="search-bar" onSubmit={search}>
         <label className="search-input">

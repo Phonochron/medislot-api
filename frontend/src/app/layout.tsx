@@ -88,7 +88,9 @@ export function Layout() {
         Tidak ada layanan klinik atau notifikasi nyata.
       </div>
       <main id="main" className="main-content" tabIndex={-1} ref={main}>
-        <Outlet />
+        <div className="page-transition" key={location.pathname}>
+          <Outlet />
+        </div>
       </main>
       <footer className="site-footer">
         <span className="brand-small">MediSlot</span>
