@@ -114,6 +114,7 @@ function fakeDeployment({
   version = '1.0.0',
   privateStatus = 401,
   assetStatus = 200,
+  hasNext = true,
 } = {}) {
   return async (url, options) => {
     assert.equal(options.redirect, 'error');
@@ -134,10 +135,16 @@ function fakeDeployment({
     if (path.endsWith('docs-json'))
       body = {
         info: { version },
-        paths: { '/api/v1/appointments': { post: {} } },
+        paths: {
+          '/api/v1/appointments': { post: {} },
+          ...(hasNext && { '/api/v1/appointments/me/next': { get: {} } }),
+        },
         components: { securitySchemes: { bearer: { scheme: 'bearer' } } },
       };
-    if (path.endsWith('/patients/me')) {
+    if (
+      path.endsWith('/patients/me') ||
+      path.endsWith('/appointments/me/next')
+    ) {
       status = privateStatus;
       body = { success: false, message: 'synthetic-private-body' };
     }
@@ -160,7 +167,7 @@ test('verification checks Swagger assets and records only GET checks without raw
     '1.0.0',
     fakeDeployment(),
   );
-  assert.equal(report.steps.length, 11);
+  assert.equal(report.steps.length, 12);
   assert.ok(report.steps.every(({ method }) => method === 'GET'));
   assert.ok(!JSON.stringify(report).includes('synthetic-private-body'));
 });
@@ -179,6 +186,7 @@ test('verification fails on degraded dependencies, stale version and exposed pri
     { redis: 'down' },
     { version: '0.1.0' },
     { privateStatus: 200 },
+    { hasNext: false },
   ])
     await assert.rejects(() =>
       verifyDeployment(

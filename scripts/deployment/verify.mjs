@@ -42,6 +42,7 @@ export async function verifyDeployment(
   const spec = await get('/api/docs-json');
   assert.equal(spec.info.version, version);
   assert.ok(spec.paths['/api/v1/appointments']?.post);
+  assert.ok(spec.paths['/api/v1/appointments/me/next']?.get);
   assert.equal(spec.components.securitySchemes.bearer.scheme, 'bearer');
   for (const path of ['/api/v1/specialities', '/api/v1/doctors']) {
     const body = await get(path);
@@ -50,6 +51,8 @@ export async function verifyDeployment(
   }
   const privateResponse = await get('/api/v1/patients/me', 401);
   assert.equal(privateResponse.success, false);
+  const nextResponse = await get('/api/v1/appointments/me/next', 401);
+  assert.equal(nextResponse.success, false);
   return {
     result: 'passed',
     version,

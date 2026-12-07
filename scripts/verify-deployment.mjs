@@ -13,7 +13,7 @@ try {
   console.log(JSON.stringify(report, null, 2));
 } catch {
   console.error(
-    'Deployment verification failed; check URL, health, Redis, Swagger version and access control. Raw responses withheld.',
+    'Deployment verification failed; check URL, health, Redis, Swagger version, next-appointment endpoint and access control. Raw responses withheld.',
   );
   process.exitCode = 1;
 }

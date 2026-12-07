@@ -82,8 +82,8 @@ $env:DEMO_TIMEOUT_MS = '90000'
 npm run demo:verify:deployed
 ```
 
-This performs eleven read-only HTTP checks, including Swagger JavaScript/CSS assets, PostgreSQL readiness,
-Swagger/OpenAPI release metadata and private-route rejection. It requires the
+This performs twelve read-only HTTP checks, including Swagger JavaScript/CSS assets, PostgreSQL readiness,
+Swagger/OpenAPI release metadata, the patient home endpoint and private-route rejection. It requires the
 actual API response; a Vercel authentication/protection page is not a pass.
 Do not claim a public demo until these checks succeed without bypass credentials.
 
