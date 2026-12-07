@@ -10,3 +10,4 @@ coverage
 benchmarks
 .local-db
 .demo-output
+frontend

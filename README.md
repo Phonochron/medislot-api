@@ -12,6 +12,17 @@ Mulai dari [demo backend](docs/demo/BACKEND_DEMO.md), [laporan finalisasi](docs/
 
 Demo online: [Swagger](https://medislot-api-demo.vercel.app/api/docs) dan [health](https://medislot-api-demo.vercel.app/api/v1/health/live), menggunakan [Vercel Hobby + Neon Free](docs/operations/VERCEL_NEON_DEMO.md). Database Neon `medislot-demo` memiliki migrasi, role runtime terbatas, dan data sintetis. Verifikasi cloud lulus **11 pemeriksaan endpoint publik**, rendering Swagger di browser, dan **21 langkah authenticated**; lihat [bukti deployment](docs/testing/CLOUD_DEMO_VERIFICATION.md). Redis memakai fallback PostgreSQL dan notification workers belum dideploy. [Konfigurasi Render sebelumnya](docs/operations/RENDER_NEON_DEMO.md) tetap tersedia, tetapi pembuatan service Free ditolak karena akun meminta payment info.
 
+## Portal pasien
+
+Frontend pasien tersedia pada [frontend/](frontend/README.md), terpisah dari package backend. Desain memakai komponen bersama dan mendukung desktop/mobile. Alur tersedia: daftar/login, cari dokter, pilih jadwal, konfirmasi booking, riwayat/detail, reschedule, cancellation, dan profil pasien.
+
+```powershell
+npm ci --prefix frontend
+npm --prefix frontend run dev
+```
+
+Buka <http://127.0.0.1:5173>. Secara default, proxy lokal terhubung ke backend demo Vercel/Neon; gunakan data sintetis. Frontend belum dipublish online. Token disimpan di memory sehingga refresh halaman memerlukan login kembali. Lihat [hasil verifikasi frontend](docs/testing/PATIENT_WEB_VERIFICATION.md).
+
 ## Quick start dengan Docker
 
 Runtime dipin ke Node.js **24.11.1**, NestJS **11**, Prisma **6.19.3**, PostgreSQL **17.6**, dan Redis **7.4.6**. Gunakan `.nvmrc`, exact dependency versions, dan lockfiles.

@@ -12,3 +12,5 @@ coverage/
 .local-db/
 .demo-output/
 .vercel/
+frontend/test-results/
+frontend/playwright-report/
