@@ -15,4 +15,3 @@ coverage/
 *.docx
 *.log
 docs/testing/LOCAL_RUN.md
-frontend/

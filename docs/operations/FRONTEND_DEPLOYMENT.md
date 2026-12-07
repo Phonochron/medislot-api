@@ -19,6 +19,8 @@ This plan is for a synthetic portfolio demo. The frontend and API are separate V
 
 The frontend uses relative `/api/v1` requests. Vercel rewrites `/api/*` to the existing API; browser-facing configuration does not need database URLs or other secrets. `API_PROXY_TARGET` is for local Vite only, not a Vercel rewrite setting. If the API URL changes, update the rewrite and verify it before release. Confirm that the host accepts the frontend origin if browser requests are configured to bypass the same-origin rewrite.
 
+The repository-root `.vercelignore` must not exclude `frontend/`: Vercel applies it before selecting the project root. Excluding that directory leaves the frontend build without its source or dependencies. Docker still excludes the frontend from backend images via `.dockerignore`.
+
 ## Prerequisites
 
 1. Confirm a successful CI run and the intended Git revision. Git integration already deploys changes to the existing backend production project automatically when `main` is pushed; a push is therefore also a backend deployment trigger. Review production behavior before pushing future changes.
