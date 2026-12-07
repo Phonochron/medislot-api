@@ -43,10 +43,9 @@ src/
 - Default login/registration destination is `/home`; returning to a protected
   page preserves its destination. Search remains available at `/`.
 - Home shows the nearest future confirmed appointment and links to booking,
-  history and profile. Empty and error states are distinct. It reads all
-  confirmed pages because the current API orders by creation time; only the
-  nearest candidate is retained. This costs one request per 100 records and
-  should move to an API-side sorted/filter query for larger patient histories.
+  history and profile. Empty and error states are distinct. It makes one request
+  to the patient-scoped `/appointments/me/next` API. Deploy the updated backend
+  before this frontend version.
 - Home uses a short entrance transition and subtle interaction feedback,
   respecting reduced motion. It refreshes the nearest appointment when its
   start time is reached and follows the shared mutation invalidation policy.

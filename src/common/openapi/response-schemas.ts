@@ -16,6 +16,9 @@ const speciality = record({ id: uuid, name: text, description: nullableText });
 
 // Explicit public/private projections match Prisma selectors and serialize dates as ISO strings.
 export const responseSchemas: Record<string, SchemaObject> = {
+  NextAppointment: record({
+    appointment: { allOf: [schemaRef('Appointment')], nullable: true },
+  }),
   PaginationMeta: record({
     page: { type: 'integer', minimum: 1 },
     limit: { type: 'integer', minimum: 1, maximum: 100 },

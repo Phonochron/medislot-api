@@ -55,6 +55,13 @@ describe('OpenAPI HTTP documentation', () => {
       'x-roles',
       ['PATIENT'],
     );
+    expect(document.paths['/api/v1/appointments/me/next']?.get).toHaveProperty(
+      'x-roles',
+      ['PATIENT'],
+    );
+    expect(document.components?.schemas?.NextAppointment).toMatchObject({
+      properties: { appointment: { nullable: true } },
+    });
     expect(
       document.paths['/api/v1/appointments/{id}']?.get?.responses['404'],
     ).toMatchObject({ description: 'Missing resource or outside ownership' });

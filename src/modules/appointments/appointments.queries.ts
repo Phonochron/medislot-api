@@ -15,6 +15,20 @@ import { appointmentScope, appointmentSelect } from './appointment.select';
 @Injectable()
 export class AppointmentsQueries {
   constructor(private readonly database: DatabaseService) {}
+  async next(actor: AuthPrincipal) {
+    const appointment = await databaseOperation(() =>
+      this.database.client.appointment.findFirst({
+        where: {
+          patient: { userId: actor.id },
+          status: 'CONFIRMED',
+          startTime: { gt: new Date() },
+        },
+        select: appointmentSelect,
+        orderBy: [{ startTime: 'asc' }, { id: 'asc' }],
+      }),
+    );
+    return { appointment };
+  }
   async detail(actor: AuthPrincipal, id: string) {
     const row = await databaseOperation(() =>
       this.database.client.appointment.findFirst({

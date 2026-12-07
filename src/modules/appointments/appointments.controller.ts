@@ -56,6 +56,15 @@ export class AppointmentsController {
   me(@CurrentUser() actor: AuthPrincipal, @Query() query: AppointmentQueryDto) {
     return this.queries.ownList(actor, query);
   }
+  @ApiEndpoint('Read next upcoming patient appointment', 'NextAppointment', {
+    description:
+      'Returns the earliest future confirmed appointment for the authenticated patient, or null when none exists.',
+  })
+  @Roles('PATIENT')
+  @Get('me/next')
+  next(@CurrentUser() actor: AuthPrincipal) {
+    return this.queries.next(actor);
+  }
   @ApiEndpoint('List appointments (admin)', 'Appointment', {
     status: 200,
     paginated: true,

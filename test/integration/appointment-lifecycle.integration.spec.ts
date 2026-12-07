@@ -161,6 +161,55 @@ describe('Reschedule and lifecycle HTTP with PostgreSQL runtime role', () => {
     await pool?.end();
   });
 
+  it("returns only the patient's nearest future confirmed appointment", async () => {
+    const isolated = await fixtures(pool);
+    const owner = await tokenFor('patients', isolated.patientId);
+    const outsider = await tokenFor('patients', await isolated.patient());
+    await http().get(`${prefix}/me/next`).expect(401);
+    await http()
+      .get(`${prefix}/me/next`)
+      .auth(doctor, { type: 'bearer' })
+      .expect(403);
+    const empty = await http()
+      .get(`${prefix}/me/next`)
+      .auth(owner, { type: 'bearer' })
+      .expect(200);
+    expect(empty.body.data.appointment).toBeNull();
+    const later = await isolated.slot(
+      '2045-01-01T10:00:00Z',
+      '2045-01-01T10:30:00Z',
+    );
+    const nearer = await isolated.slot(
+      '2044-01-01T10:00:00Z',
+      '2044-01-01T10:30:00Z',
+    );
+    const past = await isolated.slot(
+      '2020-01-01T10:00:00Z',
+      '2020-01-01T10:30:00Z',
+    );
+    await isolated.appointment(later);
+    const expected = await isolated.appointment(nearer);
+    await isolated.appointment(past);
+    const result = await http()
+      .get(`${prefix}/me/next`)
+      .auth(owner, { type: 'bearer' })
+      .expect(200);
+    expect(result.body.data.appointment.id).toBe(expected.id);
+    const other = await http()
+      .get(`${prefix}/me/next`)
+      .auth(outsider, { type: 'bearer' })
+      .expect(200);
+    expect(other.body.data.appointment).toBeNull();
+    await pool.query("UPDATE appointments SET status='CANCELLED' WHERE id=$1", [
+      expected.id,
+    ]);
+    const after = await http()
+      .get(`${prefix}/me/next`)
+      .auth(owner, { type: 'bearer' })
+      .expect(200);
+    expect(after.body.data.appointment.scheduleId).toBe(later);
+  });
+
   it('reschedules atomically with new snapshot, preserved identity/reason and old/new audit', async () => {
     const p = await pair();
     const moved = await move(p.row.id, p.target).expect(200);

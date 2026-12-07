@@ -140,6 +140,21 @@ async function apiFixture(
         patient: profile,
       };
       data = appointment;
+    } else if (path === '/appointments/me/next') {
+      const records = [
+        ...initialAppointments,
+        ...(appointment ? [appointment] : []),
+      ];
+      data = {
+        appointment:
+          records
+            .filter(
+              (item) =>
+                item.status === 'CONFIRMED' &&
+                Date.parse(item.startTime) > Date.now(),
+            )
+            .sort((a, b) => a.startTime.localeCompare(b.startTime))[0] ?? null,
+      };
     } else if (path === '/appointments/me') {
       const records = [
         ...initialAppointments,
@@ -415,7 +430,7 @@ test('registration remains recoverable if automatic login temporarily fails', as
   expect(registrations).toBe(1);
 });
 
-test('home finds the nearest future appointment beyond the first page and opens its detail', async ({
+test('home displays the nearest future appointment and opens its detail', async ({
   page,
 }) => {
   const record = (id: string, days: number, fullName: string): RecordType => ({
@@ -505,7 +520,7 @@ test('home shows request failure instead of an empty schedule and can recover', 
 }) => {
   await apiFixture(page);
   let fail = true;
-  await page.route('**/api/v1/appointments/me?**', (route) =>
+  await page.route('**/api/v1/appointments/me/next', (route) =>
     fail
       ? route.fulfill({
           status: 403,
