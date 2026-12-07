@@ -30,9 +30,8 @@ export function AppointmentsPage() {
   });
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading history-heading">
         <div>
-          <span className="eyebrow">JADWAL ANDA, DALAM SATU TEMPAT</span>
           <h1>Appointment saya</h1>
           <p className="muted">
             Lihat jadwal, ubah waktu, atau kelola riwayat konsultasi Anda.

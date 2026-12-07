@@ -11,9 +11,20 @@ import {
 import { useSession } from './session';
 import { Button } from '../components/ui';
 
+const pageThemes: Record<string, string> = {
+  '': 'directory',
+  doctors: 'booking',
+  appointments: 'history',
+  profile: 'account',
+  login: 'account',
+  register: 'account',
+  clinic: 'clinic',
+};
+
 export function Layout() {
   const { session, signOut } = useSession();
   const location = useLocation();
+  const theme = pageThemes[location.pathname.split('/')[1] ?? ''];
   const main = useRef<HTMLElement>(null);
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -87,16 +98,30 @@ export function Layout() {
         Demo portofolio. Gunakan data sintetis, bukan data pribadi atau medis.
         Tidak ada layanan klinik atau notifikasi nyata.
       </div>
-      <main id="main" className="main-content" tabIndex={-1} ref={main}>
+      <main
+        id="main"
+        className="main-content"
+        data-theme={theme}
+        tabIndex={-1}
+        ref={main}
+      >
         <div className="page-transition" key={location.pathname}>
           <Outlet />
         </div>
       </main>
       <footer className="site-footer">
-        <span className="brand-small">MediSlot</span>
-        <span>Demo portofolio · gunakan data sintetis</span>
-        <Link to="/clinic">Informasi klinik demo</Link>
-        <span>Semua waktu ditampilkan dalam WIB</span>
+        <div className="footer-inner">
+          <div className="footer-identity">
+            <Link className="brand-small" to="/">
+              <HeartPulse size={20} aria-hidden="true" /> MediSlot
+            </Link>
+            <span>Demo portofolio · Jadwal dalam WIB</span>
+          </div>
+          <nav className="footer-nav" aria-label="Tautan footer">
+            <Link to="/">Direktori dokter</Link>
+            <Link to="/clinic">Informasi klinik demo</Link>
+          </nav>
+        </div>
       </footer>
     </>
   );

@@ -177,7 +177,6 @@ export function DirectoryPage() {
                   'Lihat profil dan jadwal konsultasi yang tersedia.'}
               </p>
               <div className="doctor-card-footer">
-                <span className="small muted">Profil dokter demo</span>
                 <Link to={`/doctors/${doctor.id}`} className="text-link">
                   Lihat jadwal
                   <ArrowUpRight size={17} />
