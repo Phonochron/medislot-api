@@ -1,5 +1,15 @@
 # MediSlot Healthcare Appointment Backend API
 
+> **An appointment-booking backend and synthetic-data patient portal for a portfolio demonstration.**
+
+[Patient portal](https://medislot-patient-web.vercel.app) · [API documentation](https://medislot-api-demo.vercel.app/api/docs) · [Docker quick start](#quick-start-dengan-docker) · [Checks and CI](#checks-dan-ci)
+
+MediSlot supports doctor discovery, schedules, booking, rescheduling, cancellation, and appointment attendance. Its backend uses transactional database controls; notifications use a demonstration provider.
+
+**Scope:** The online demo uses synthetic data and is not a clinical service. No real email or SMS is sent by the demo provider, and payments are outside the project scope. The existing verification notes distinguish API checks from browser checks.
+
+**Stack:** NestJS · TypeScript · Prisma · PostgreSQL · Redis · Docker
+
 Backend portfolio untuk doctor directory, schedules, booking, reschedule, cancellation, dan attendance lifecycle. Stack: NestJS, TypeScript, Prisma, PostgreSQL, Redis, Jest, Docker, serta optional RabbitMQ notification workers.
 
 **Demo portofolio v1.0.0 tersedia online** dengan data sintetis. Ini bukan layanan klinik nyata. [Portfolio overview](PORTFOLIO.md), [changelog](CHANGELOG.md), dan [release notes historis](docs/releases/v1.0.0.md) menjelaskan scope backend; publikasi demo tidak berarti GitHub release sudah dibuat.
